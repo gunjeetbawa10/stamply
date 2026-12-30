@@ -753,16 +753,20 @@ export default function HomePage() {
               Less soggy cardboard. More returning regulars.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-5 text-sm text-[var(--ink-muted)]">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-[var(--ink-muted)]">
             <Link href="/how-it-works" className="hover:text-[var(--ink)]">How it works</Link>
             <Link href="/sectors" className="hover:text-[var(--ink)]">Sectors</Link>
             <Link href="/roi" className="hover:text-[var(--ink)]">ROI</Link>
             <Link href="/pricing" className="hover:text-[var(--ink)]">Pricing</Link>
+            <Link href="/faq" className="hover:text-[var(--ink)]">FAQ</Link>
             <Link href="/preston" className="hover:text-[var(--ink)]">Preston</Link>
             <Link href="/join" className="hover:text-[var(--ink)]">Customer Join</Link>
             <Link href="/admin" className="hover:text-[var(--ink)]">Super Admin</Link>
             <Link href="/dashboard" className="hover:text-[var(--ink)]">Owner Dashboard</Link>
-            <Link href="/scanner" className="hover:text-[var(--ink)]">Staff Scanner</Link>
+            <Link href="/privacy" className="hover:text-[var(--ink)]">Privacy</Link>
+            <Link href="/terms" className="hover:text-[var(--ink)]">Terms</Link>
+            <Link href="/cookies" className="hover:text-[var(--ink)]">Cookies</Link>
+            <Link href="/refunds" className="hover:text-[var(--ink)]">Refunds</Link>
           </div>
         </div>
       </footer>
