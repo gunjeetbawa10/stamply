@@ -59,6 +59,11 @@ export interface Business {
   designId?: string;
   launchTimeline?: string;
   ownerRole?: "owner" | "manager";
+  ownerName?: string;
+  ownerEmail?: string;
+  ownerMobile?: string;
+  onboardingStep?: number; // 1..6 (6 + onboardingCompleted=true means complete)
+  onboardingCompleted?: boolean;
   rewardTitle: string;
   stampsRequired: number;
   activePasses: number;

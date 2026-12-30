@@ -183,6 +183,88 @@ export default function CreateCardWizardPage() {
   const [mobile, setMobile] = useState<string>("");
   const [role, setRole] = useState<"owner" | "manager">("owner");
   const [timeline, setTimeline] = useState<string>("Today");
+  const [draftSlug, setDraftSlug] = useState<string>("");
+
+  const persistOnboardingProgress = async (nextStep: number, completed = false) => {
+    const cleanName = businessName.trim();
+    if (!cleanName) return;
+    const activeTag = draftSlug || String(Date.now()).slice(-4);
+    if (!draftSlug) setDraftSlug(activeTag);
+    const finalCategory =
+      placeType === "Something else" && customPlace.trim()
+        ? customPlace.trim()
+        : placeType;
+    const slug = `${cleanName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${activeTag}`;
+
+    const state = loadState();
+    const existingIdx = state.businesses.findIndex((b) => b.slug === slug);
+    const draftBiz: Business = {
+      id: existingIdx !== -1 ? state.businesses[existingIdx].id : `biz-${activeTag}`,
+      name: cleanName,
+      slug,
+      category: finalCategory,
+      brandColor: headerBg,
+      accentColor,
+      logoEmoji: "",
+      logoUrl,
+      photoUrl,
+      country,
+      designId: selectedDesign.id,
+      launchTimeline: timeline,
+      ownerRole: role,
+      ownerName: `${firstName.trim()} ${lastName.trim()}`.trim() || undefined,
+      ownerEmail: email.trim() || undefined,
+      ownerMobile: mobile.trim() || undefined,
+      onboardingStep: nextStep,
+      onboardingCompleted: completed,
+      rewardTitle,
+      stampsRequired: selectedDesign.stampsRequired,
+      activePasses: completed ? 1 : 0,
+      totalStamps: completed ? 1 : 0,
+      status: completed ? "active" : "pilot",
+      plan: "free",
+      cardType: "stamp",
+      messagesUsed: 0,
+      locations: [`Main Counter, ${country}`],
+      createdAt: new Date().toISOString().slice(0, 10),
+    };
+
+    if (existingIdx !== -1) {
+      state.businesses[existingIdx] = { ...state.businesses[existingIdx], ...draftBiz };
+    } else {
+      state.businesses.unshift(draftBiz);
+    }
+    saveState(state);
+
+    if (isSupabaseConfigured()) {
+      const supabase = createClient();
+      if (supabase) {
+        await supabase.from("businesses").upsert(
+          {
+            name: cleanName,
+            slug,
+            category: finalCategory,
+            country,
+            design_id: selectedDesign.id,
+            brand_color: headerBg,
+            accent_color: accentColor,
+            card_bg: cardBg,
+            reward_title: rewardTitle,
+            stamps_required: selectedDesign.stampsRequired,
+            owner_name: `${firstName.trim()} ${lastName.trim()}`.trim(),
+            owner_email: email.trim(),
+            owner_mobile: mobile.trim(),
+            owner_role: role,
+            launch_timeline: timeline,
+            onboarding_step: nextStep,
+            onboarding_completed: completed,
+            status: "pilot",
+          },
+          { onConflict: "slug" }
+        );
+      }
+    }
+  };
 
   const handleSelectDesign = (design: DesignTemplate) => {
     setSelectedDesign(design);
@@ -244,6 +326,8 @@ export default function CreateCardWizardPage() {
             owner_mobile: mobile.trim(),
             owner_role: role,
             launch_timeline: timeline,
+            onboarding_step: 6,
+            onboarding_completed: true,
             status: "pilot",
           })
           .select("id")
@@ -266,6 +350,11 @@ export default function CreateCardWizardPage() {
       designId: selectedDesign.id,
       launchTimeline: timeline,
       ownerRole: role,
+      ownerName: `${firstName.trim()} ${lastName.trim()}`.trim(),
+      ownerEmail: email.trim(),
+      ownerMobile: mobile.trim(),
+      onboardingStep: 6,
+      onboardingCompleted: true,
       rewardTitle,
       stampsRequired: selectedDesign.stampsRequired,
       activePasses: 1,
@@ -567,7 +656,10 @@ export default function CreateCardWizardPage() {
                       <button
                         type="button"
                         disabled={!businessName.trim()}
-                        onClick={() => setStep(4)}
+                        onClick={() => {
+                          persistOnboardingProgress(4, false);
+                          setStep(4);
+                        }}
                         className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)] text-sm font-medium disabled:opacity-45 cursor-pointer"
                       >
                         Continue <ArrowRight className="w-4 h-4" />
@@ -698,7 +790,10 @@ export default function CreateCardWizardPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setStep(5)}
+                        onClick={() => {
+                          persistOnboardingProgress(5, false);
+                          setStep(5);
+                        }}
                         className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)] text-sm font-medium cursor-pointer"
                       >
                         Continue <ArrowRight className="w-4 h-4" />
@@ -816,7 +911,10 @@ export default function CreateCardWizardPage() {
                       <button
                         type="button"
                         disabled={!firstName.trim() || !lastName.trim() || !email.trim()}
-                        onClick={() => setStep(6)}
+                        onClick={() => {
+                          persistOnboardingProgress(6, false);
+                          setStep(6);
+                        }}
                         className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)] text-sm font-medium disabled:opacity-45 cursor-pointer"
                       >
                         Continue <ArrowRight className="w-4 h-4" />

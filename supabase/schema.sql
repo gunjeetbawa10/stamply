@@ -56,6 +56,8 @@ alter table public.businesses add column if not exists api_key text;
 alter table public.businesses add column if not exists dodo_customer_id text;
 alter table public.businesses add column if not exists dodo_subscription_id text;
 alter table public.businesses add column if not exists dodo_subscription_status text not null default 'trialing';
+alter table public.businesses add column if not exists onboarding_step integer not null default 1;
+alter table public.businesses add column if not exists onboarding_completed boolean not null default false;
 
 -- Dodo Payments Billing Audit Log
 create table if not exists public.billing_events (

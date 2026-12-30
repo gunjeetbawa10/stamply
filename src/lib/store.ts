@@ -20,6 +20,10 @@ const seedBusinesses: Business[] = [
     status: "active",
     plan: "growth",
     founderRateLocked: true,
+    ownerName: "Sam Taylor",
+    ownerEmail: "sam@amberroast.co.uk",
+    onboardingStep: 6,
+    onboardingCompleted: true,
     cardType: "stamp",
     messagesUsed: 142,
     automations: {
@@ -72,6 +76,10 @@ const seedBusinesses: Business[] = [
     totalStamps: 924,
     status: "pilot",
     plan: "starter",
+    ownerName: "Hannah Brooks",
+    ownerEmail: "hannah@velvetcrumb.co.uk",
+    onboardingStep: 5,
+    onboardingCompleted: false,
     cardType: "stamp",
     messagesUsed: 44,
     automations: {
@@ -106,6 +114,10 @@ const seedBusinesses: Business[] = [
     totalStamps: 612,
     status: "active",
     plan: "pro",
+    ownerName: "Marcus Reid",
+    ownerEmail: "marcus@northstbarbers.co.uk",
+    onboardingStep: 6,
+    onboardingCompleted: true,
     cardType: "prepaid",
     messagesUsed: 218,
     automations: {

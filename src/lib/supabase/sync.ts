@@ -26,6 +26,11 @@ interface DbBusinessRow {
   pos_connected?: string[];
   webhook_url?: string | null;
   api_key?: string | null;
+  owner_name?: string;
+  owner_email?: string;
+  owner_mobile?: string;
+  onboarding_step?: number;
+  onboarding_completed?: boolean;
   created_at: string;
 }
 
@@ -76,6 +81,13 @@ export async function hydrateStateFromSupabase(
         posConnected: Array.isArray(row.pos_connected) ? row.pos_connected : [],
         webhookUrl: row.webhook_url || undefined,
         apiKey: row.api_key || undefined,
+        ownerName: row.owner_name || localMatch?.ownerName,
+        ownerEmail: row.owner_email || localMatch?.ownerEmail,
+        ownerMobile: row.owner_mobile || localMatch?.ownerMobile,
+        onboardingStep:
+          row.onboarding_step ?? localMatch?.onboardingStep ?? (row.status === "active" ? 6 : 4),
+        onboardingCompleted:
+          row.onboarding_completed ?? localMatch?.onboardingCompleted ?? row.status === "active",
         createdAt: (row.created_at || "").slice(0, 10),
       };
     });
