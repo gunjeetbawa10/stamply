@@ -21,7 +21,6 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WalletPassPreview } from "@/components/WalletPassPreview";
 import { RoiCalculator } from "@/components/RoiCalculator";
-import { PricingSection } from "@/components/PricingSection";
 import { ImageSlot } from "@/components/ImageSlot";
 import {
   InkUnderline,
@@ -75,29 +74,6 @@ const sectors = [
   },
 ];
 
-const homeFaqs = [
-  {
-    q: "Do my customers need to download an app?",
-    a: "No. They scan your QR code with their normal phone camera and add the card to Apple Wallet or Google Wallet. Thirty seconds, zero app-store drama.",
-  },
-  {
-    q: "What if my customers don't want to give their phone number?",
-    a: "It's completely optional. Most people would rather not hand it over at a busy counter, and we'd rather not nag them. Name and email are enough.",
-  },
-  {
-    q: "Is it free to try?",
-    a: "Yes. Free plan is £0 forever (up to 100 members). Starter, Growth, and Pro come with a 30-day free trial with no card required.",
-  },
-  {
-    q: "Who owns my customer data?",
-    a: "You do — 100%. Export every row as CSV or JSON any time. Delete any member on request. Zero data sold, ever.",
-  },
-  {
-    q: "Will this work without changing my till?",
-    a: "Yes. Staff stamp from any browser on a phone or tablet in under two seconds. Optional till integrations (SumUp, Square) are included on Pro.",
-  },
-];
-
 export default function HomePage() {
   const [mobileStage, setMobileStage] = useState<1 | 2 | 3>(3);
   const heroRef = useRef<HTMLDivElement | null>(null);
@@ -108,22 +84,22 @@ export default function HomePage() {
     offset: ["start start", "end end"],
   });
 
-  // 3-beat scroll choreography for desktop hero
-  const beat1Opacity = useTransform(scrollYProgress, [0, 0.24, 0.34], [1, 1, 0]);
-  const beat1Y = useTransform(scrollYProgress, [0, 0.34], [0, -28]);
-  const beat1Scale = useTransform(scrollYProgress, [0, 0.34], [1, 0.88]);
-  const beat1Rotate = useTransform(scrollYProgress, [0, 0.34], [0, -8]);
+  // Smooth, zero-gap 3-beat scroll choreography for desktop hero
+  const beat1Opacity = useTransform(scrollYProgress, [0, 0.28, 0.38], [1, 1, 0]);
+  const beat1Y = useTransform(scrollYProgress, [0, 0.38], [0, -24]);
+  const beat1Scale = useTransform(scrollYProgress, [0, 0.38], [1, 0.9]);
+  const beat1Rotate = useTransform(scrollYProgress, [0, 0.38], [0, -6]);
 
-  const beat2Opacity = useTransform(scrollYProgress, [0.28, 0.4, 0.58, 0.68], [0, 1, 1, 0]);
-  const beat2Y = useTransform(scrollYProgress, [0.28, 0.4, 0.68], [24, 0, -24]);
-  const beat2Scale = useTransform(scrollYProgress, [0.28, 0.46, 0.68], [0.92, 1, 0.94]);
+  const beat2Opacity = useTransform(scrollYProgress, [0.32, 0.42, 0.62, 0.72], [0, 1, 1, 0]);
+  const beat2Y = useTransform(scrollYProgress, [0.32, 0.42, 0.72], [20, 0, -20]);
+  const beat2Scale = useTransform(scrollYProgress, [0.32, 0.5, 0.72], [0.94, 1, 0.95]);
 
-  const beat3Opacity = useTransform(scrollYProgress, [0.62, 0.75, 1], [0, 1, 1]);
-  const beat3Y = useTransform(scrollYProgress, [0.62, 0.76], [28, 0]);
-  const beat3Scale = useTransform(scrollYProgress, [0.62, 0.76], [0.92, 1]);
+  const beat3Opacity = useTransform(scrollYProgress, [0.66, 0.76, 1], [0, 1, 1]);
+  const beat3Y = useTransform(scrollYProgress, [0.66, 0.78], [22, 0]);
+  const beat3Scale = useTransform(scrollYProgress, [0.66, 0.78], [0.94, 1]);
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] overflow-x-hidden pb-16 lg:pb-0">
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] overflow-x-clip pb-16 lg:pb-0">
       <SiteHeader />
 
       {/* MOBILE HERO (< 1024px): Clean stacked flow with 3-stage interactive switcher */}
@@ -133,12 +109,11 @@ export default function HomePage() {
             Built in Preston · Apple &amp; Google Wallet
           </p>
           <h1 className="font-display text-4xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.03]">
-            Your regulars don&apos;t need another app. They need a{" "}
-            <InkUnderline>reason</InkUnderline> to come back.
+            Paper cards die in the <InkUnderline>wash.</InkUnderline>
           </h1>
           <p className="mt-4 text-base text-[var(--ink-muted)] leading-relaxed">
-            Put a stamp card in the phone wallet they already use. Scan a counter QR, enter a
-            name and email, done. Nothing to download. Nothing left in the wash.
+            Your regulars didn&apos;t stop loving you. Their punch card just drowned on a 40°
+            spin cycle. Put it in Apple &amp; Google Wallet instead — zero apps.
           </p>
         </div>
 
@@ -204,26 +179,25 @@ export default function HomePage() {
       </section>
 
       {/* DESKTOP SCROLL-MORPHING HERO (>= 1024px) */}
-      <section ref={heroRef} className="hidden lg:block relative h-[265vh]">
+      <section ref={heroRef} className="hidden lg:block relative h-[210vh]">
         <div className="sticky top-16 h-[calc(100vh-4rem)] flex items-center overflow-hidden">
           <div className="max-w-7xl mx-auto px-6 w-full grid lg:grid-cols-12 gap-12 items-center">
             {/* Left Copy Stage */}
-            <div className="lg:col-span-6 relative min-h-[380px]">
+            <div className="lg:col-span-6 relative min-h-[340px]">
               {/* Beat 1 */}
               <motion.div
                 style={reduced ? undefined : { opacity: beat1Opacity, y: beat1Y }}
                 className="absolute inset-0 flex flex-col justify-center"
               >
                 <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)] mb-4">
-                  01 / Built in Preston, for independent shops
+                  01 / RIP cardboard · Built in Preston
                 </p>
-                <h1 className="font-display text-6xl xl:text-[74px] font-medium tracking-[-0.035em] leading-[0.98]">
-                  Your regulars don&apos;t need another app. They need a{" "}
-                  <InkUnderline>reason</InkUnderline> to come back.
+                <h1 className="font-display text-6xl xl:text-[82px] font-medium tracking-[-0.035em] leading-[0.96]">
+                  Paper cards die in the <InkUnderline>wash.</InkUnderline>
                 </h1>
-                <p className="mt-6 text-[18px] text-[var(--ink-muted)] max-w-[48ch] leading-relaxed">
-                  Paper stamp cards end up in coat pockets. Then the wash. Scroll down to watch
-                  a soggy cardboard card turn into a live Apple &amp; Google Wallet pass.
+                <p className="mt-6 text-[18px] text-[var(--ink-muted)] max-w-[44ch] leading-relaxed">
+                  Your regulars didn&apos;t stop loving you. Their punch card just drowned on a
+                  40° spin cycle. Scroll to give them a card that survives laundry day.
                 </p>
                 <div className="mt-7 flex flex-wrap items-center gap-3.5">
                   <Link
@@ -233,14 +207,14 @@ export default function HomePage() {
                     Start free, no card needed <ArrowRight className="w-4 h-4" />
                   </Link>
                   <Link
-                    href="/preston"
+                    href="/pricing"
                     className="inline-flex items-center gap-2 px-5 py-3.5 border border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--chalk)] text-sm font-medium transition-colors"
                   >
-                    Book a 15-min visit (we bring biscuits)
+                    See pricing
                   </Link>
                 </div>
                 <p className="mt-5 font-mono text-xs uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-                  ↓ Scroll to transform the coffee card
+                  ↓ Scroll to transform
                 </p>
               </motion.div>
 
@@ -250,15 +224,14 @@ export default function HomePage() {
                 className="absolute inset-0 flex flex-col justify-center"
               >
                 <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)] mb-4">
-                  02 / Print one QR · Zero app-store drama
+                  02 / Zero 87MB app nonsense
                 </p>
-                <h2 className="font-display text-6xl xl:text-[70px] font-medium tracking-[-0.035em] leading-[1.0]">
-                  Takes 30 seconds. Less time than deciding what to{" "}
-                  <em className="italic font-normal">order.</em>
+                <h2 className="font-display text-6xl xl:text-[78px] font-medium tracking-[-0.035em] leading-[0.98]">
+                  Scan. Tap. <em className="italic font-normal">Done.</em>
                 </h2>
-                <p className="mt-6 text-[18px] text-[var(--ink-muted)] max-w-[48ch] leading-relaxed">
-                  Customer scans your counter stand, adds their name and email (phone optional,
-                  with automatic gmail.com typo checks), and taps Add to Wallet.
+                <p className="mt-6 text-[18px] text-[var(--ink-muted)] max-w-[44ch] leading-relaxed">
+                  No app download. No password needing a capital letter, a number, and a
+                  childhood regret. Just name, email, and 30 seconds at the till.
                 </p>
                 <div className="mt-7 flex items-center gap-3">
                   <Link
@@ -278,12 +251,12 @@ export default function HomePage() {
                 <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--success)] mb-4">
                   03 / Apple Wallet &amp; Google Wallet
                 </p>
-                <h2 className="font-display text-6xl xl:text-[70px] font-medium tracking-[-0.035em] leading-[1.0]">
-                  Lives next to their <em className="italic font-normal">bank</em> card.
+                <h2 className="font-display text-6xl xl:text-[78px] font-medium tracking-[-0.035em] leading-[0.98]">
+                  Lives in their <em className="italic font-normal">Wallet.</em>
                 </h2>
-                <p className="mt-6 text-[18px] text-[var(--ink-muted)] max-w-[48ch] leading-relaxed">
-                  Stamped in under two seconds. Surfaces on their lock screen near your street.
-                  Proves its return in real pounds every Monday morning.
+                <p className="mt-6 text-[18px] text-[var(--ink-muted)] max-w-[44ch] leading-relaxed">
+                  Sits right next to their bank card. Stamped in two seconds. Nudges lapsed
+                  regulars before they cheat on you with another flat white.
                 </p>
                 <div className="mt-7 flex flex-wrap gap-3">
                   <Link
@@ -296,7 +269,7 @@ export default function HomePage() {
                     href="/dashboard"
                     className="inline-flex items-center gap-2 px-6 py-3.5 border border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--chalk)] text-sm font-medium transition-colors"
                   >
-                    Preview owner dashboard
+                    Owner dashboard
                   </Link>
                 </div>
               </motion.div>
@@ -705,45 +678,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* SYNCED PRICING SECTION (100% identical to /pricing) */}
-      <section id="pricing" className="border-b border-[var(--rule)] bg-[var(--paper)]">
-        <div className="max-w-7xl mx-auto px-6 py-24">
-          <PricingSection compact />
-        </div>
-      </section>
-
-      {/* Short FAQ */}
-      <section className="border-b border-[var(--rule)] bg-[var(--surface)]">
-        <div className="max-w-7xl mx-auto px-6 py-24">
-          <div className="max-w-3xl">
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)] mb-3">
-              Common questions
-            </p>
-            <h2 className="font-display text-4xl font-medium mb-8">
-              Straight answers, zero waffle.
-            </h2>
-            <div className="divide-y divide-[var(--rule)] border-t border-b border-[var(--ink)]">
-              {homeFaqs.map((item) => (
-                <div key={item.q} className="py-5">
-                  <h3 className="font-medium text-[var(--ink)]">{item.q}</h3>
-                  <p className="mt-1.5 text-sm text-[var(--ink-muted)] leading-relaxed">
-                    {item.a}
-                  </p>
-                </div>
-              ))}
-            </div>
-            <div className="mt-6">
-              <Link
-                href="/faq"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink)] hover:text-[var(--accent)] underline underline-offset-4"
-              >
-                Read all FAQs <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Final CTA Band */}
       <section className="bg-[var(--paper)] border-b border-[var(--ink)]">
         <div className="max-w-7xl mx-auto px-6 py-20 text-center">
@@ -753,8 +687,8 @@ export default function HomePage() {
               Your regulars already have a wallet. Give them something to put in it.
             </h2>
             <p className="mt-4 text-base text-[var(--ink-muted)] max-w-lg mx-auto">
-              Stamp your first digital card in 15 minutes. Free plan forever, or 30-day free
-              trial on Growth &amp; Pro with no card needed.
+              Stamp your first digital card in 15 minutes. Check our flat GBP pricing or
+              straight-talking FAQs anytime.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3.5">
               <Link
@@ -764,10 +698,16 @@ export default function HomePage() {
                 Start free now <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href="/join"
+                href="/pricing"
                 className="inline-flex items-center gap-2 px-6 py-3.5 border-2 border-[var(--ink)] bg-[var(--paper)] text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--chalk)] text-sm font-medium transition-colors"
               >
-                Test the customer scan flow
+                View pricing
+              </Link>
+              <Link
+                href="/faq"
+                className="inline-flex items-center gap-2 px-6 py-3.5 border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink)] text-sm font-medium transition-colors"
+              >
+                Read FAQs
               </Link>
             </div>
           </div>
