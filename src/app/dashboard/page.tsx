@@ -1232,6 +1232,19 @@ export default function OwnerDashboardPage() {
             interactive
           />
 
+          <a
+            href={`/api/wallet/apple?shop=${encodeURIComponent(
+              business.name
+            )}&reward=${encodeURIComponent(
+              business.rewardTitle
+            )}&stamps=5&total=${business.stampsRequired}&member=PR1-DEMO&bg=${encodeURIComponent(
+              business.brandColor || "#17181B"
+            )}&accent=${encodeURIComponent(business.accentColor || "#D9432F")}`}
+            className="w-full max-w-[360px] mx-auto py-3 bg-[var(--ink)] hover:bg-[var(--accent)] text-[var(--chalk)] text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
+          >
+            <Download className="w-4 h-4" /> Test Real Apple Wallet (.pkpass)
+          </a>
+
           {ent.poweredByFooter && (
             <p className="text-center font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
               Free Plan · Pass footer shows &ldquo;Powered by Stamply&rdquo;
