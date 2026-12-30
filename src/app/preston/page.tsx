@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Check, MapPin } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { ImageSlot } from "@/components/ImageSlot";
+import { PrestonHighStreetArt } from "@/components/PrestonHighStreetArt";
 
 export default function PrestonPage() {
   return (
@@ -46,11 +46,7 @@ export default function PrestonPage() {
             </div>
           </div>
           <div className="lg:col-span-6">
-            <ImageSlot
-              label="Preston High Street / Fishergate Pilot Shops"
-              caption="[PLACEHOLDER] Replace with real photography from our first Preston pilot shops."
-              aspect="4/3"
-            />
+            <PrestonHighStreetArt caption="Preston High Street / Fishergate Pilot Shops — Bakery, Café & Barbers" />
           </div>
         </div>
 

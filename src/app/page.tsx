@@ -21,7 +21,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WalletPassPreview } from "@/components/WalletPassPreview";
 import { RoiCalculator } from "@/components/RoiCalculator";
-import { ImageSlot } from "@/components/ImageSlot";
+import { PrestonHighStreetArt } from "@/components/PrestonHighStreetArt";
 import {
   InkUnderline,
   PrintReceipt,
@@ -683,11 +683,9 @@ export default function HomePage() {
             </div>
           </div>
           <div className="lg:col-span-6">
-            <ImageSlot
-              label="Founder at a Preston coffee counter"
-              caption="[PLACEHOLDER] Swap for real Preston shop photography — never stock photos."
-              aspect="4/3"
-            />
+            <ScrollFloatGraphic offset={18}>
+              <PrestonHighStreetArt caption="Fishergate Pilot Shops · Preston PR1" />
+            </ScrollFloatGraphic>
           </div>
         </div>
       </section>
