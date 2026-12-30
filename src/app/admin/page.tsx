@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   Check,
   Copy,
+  CreditCard,
   KeyRound,
   Plus,
   Settings2,
@@ -43,6 +44,8 @@ export default function SuperAdminPage() {
   const [tab, setTab] = useState<"businesses" | "invites">("businesses");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [expandedBizId, setExpandedBizId] = useState<string | null>(null);
+  const [testingPay, setTestingPay] = useState(false);
+  const [payNotice, setPayNotice] = useState<string | null>(null);
 
   const [showNewBiz, setShowNewBiz] = useState(false);
   const [bizName, setBizName] = useState("");
@@ -60,7 +63,38 @@ export default function SuperAdminPage() {
     const loaded = loadState();
     setState(loaded);
     hydrateStateFromSupabase(loaded).then((hydrated) => setState(hydrated));
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("test_payment") === "success") {
+      setPayNotice("£1.00 Live Dodo Payment succeeded! Check Dodo Dashboard & Supabase billing_events.");
+    }
   }, []);
+
+  const handleRunLive1PoundTest = async () => {
+    setTestingPay(true);
+    setPayNotice(null);
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          plan: "live_test_1gbp",
+          businessSlug: "amber-roast",
+          customerEmail: "gunjeetbawa31@gmail.com",
+          customerName: "Gunjeet Bawa (Live £1 Test)",
+        }),
+      });
+      const data = await res.json();
+      if (data.ok && data.checkout_url) {
+        window.location.href = data.checkout_url;
+        return;
+      }
+      setPayNotice(data.message || data.error || "Could not start £1 test checkout.");
+    } catch {
+      setPayNotice("Network error starting £1 live payment test.");
+    } finally {
+      setTestingPay(false);
+    }
+  };
 
   if (!state) return null;
 
@@ -256,6 +290,32 @@ export default function SuperAdminPage() {
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)] text-sm font-medium cursor-pointer"
           >
             <Plus className="w-4 h-4" strokeWidth={1.5} /> New shop profile
+          </button>
+        </div>
+
+        {/* Super Admin Live £1 Dodo Payment Smoke Test */}
+        <div className="mb-8 p-5 bg-[var(--ink)] text-[var(--chalk)] border-2 border-[var(--ink)] shadow-[6px_6px_0px_#D9432F] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent)] font-semibold">
+              Dodo Payments Live Verification · Super Admin Only
+            </p>
+            <p className="text-sm font-medium mt-1">
+              Test a real <strong className="text-white">£1.00 GBP</strong> one-time payment end-to-end in live mode to verify checkout, redirect, and webhook delivery.
+            </p>
+            {payNotice && (
+              <p className="mt-2 font-mono text-xs text-[var(--success)] bg-white/10 px-3 py-1.5 inline-block">
+                {payNotice}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            disabled={testingPay}
+            onClick={handleRunLive1PoundTest}
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)] text-xs font-mono uppercase tracking-wider shrink-0 cursor-pointer disabled:opacity-50"
+          >
+            <CreditCard className="w-4 h-4" />
+            {testingPay ? "Opening Dodo…" : "Run £1.00 Live Test"}
           </button>
         </div>
 

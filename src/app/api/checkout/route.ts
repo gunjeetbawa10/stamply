@@ -8,7 +8,7 @@ import {
 import { PlanTier } from "@/lib/types";
 
 interface CheckoutRequestBody {
-  plan: PlanTier;
+  plan: PlanTier | "live_test_1gbp";
   billingCycle?: BillingCycle;
   founderOffer?: boolean;
   businessId?: string;
@@ -44,7 +44,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const productId = getDodoProductId(plan, billingCycle, Boolean(body.founderOffer));
+    const isLiveTest = plan === "live_test_1gbp";
+    const productId = isLiveTest
+      ? process.env.DODO_PRODUCT_LIVE_TEST_1GBP || "pdt_0NvEJgB1XDJolbJZXTnZq"
+      : getDodoProductId(plan, billingCycle, Boolean(body.founderOffer));
     if (!productId) {
       return NextResponse.json(
         {
@@ -62,9 +65,11 @@ export async function POST(request: NextRequest) {
       request.headers.get("origin") ||
       "https://stamply.co.uk";
 
-    const returnUrl = `${siteUrl}/dashboard?billing=success&plan=${plan}${
-      body.businessId ? `&biz=${encodeURIComponent(body.businessId)}` : ""
-    }`;
+    const returnUrl = isLiveTest
+      ? `${siteUrl}/admin?test_payment=success`
+      : `${siteUrl}/dashboard?billing=success&plan=${plan}${
+          body.businessId ? `&biz=${encodeURIComponent(body.businessId)}` : ""
+        }`;
 
     const dodoPayload: Record<string, unknown> = {
       product_cart: [{ product_id: productId, quantity: 1 }],

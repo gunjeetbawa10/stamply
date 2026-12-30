@@ -49,6 +49,24 @@ body {
   outline-offset: 2px;
 }
 
+/* Editorial selection & subtle crisp scrollbar */
+::selection {
+  background-color: var(--accent);
+  color: var(--chalk);
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: var(--paper);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ink);
+  border: 2px solid var(--paper);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
