@@ -3,7 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, Smartphone } from "lucide-react";
+import { ArrowRight, Check, Smartphone } from "lucide-react";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 import { WalletPassPreview } from "@/components/WalletPassPreview";
 import { loadState, saveState } from "@/lib/store";
 
@@ -74,14 +76,10 @@ export default function CustomerJoinPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] px-5 py-10 flex flex-col items-center justify-center">
-      <div className="w-full max-w-md">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)] hover:text-[var(--ink)] mb-6"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} /> Back to Stamply
-        </Link>
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] flex flex-col">
+      <SiteHeader />
+      <main className="flex-1 px-5 py-12 flex flex-col items-center justify-center">
+        <div className="w-full max-w-md">
 
         {!joined ? (
           <motion.div
@@ -220,7 +218,9 @@ export default function CustomerJoinPage() {
             </div>
           </motion.div>
         )}
-      </div>
+        </div>
+      </main>
+      <SiteFooter />
     </div>
   );
 }

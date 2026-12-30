@@ -15,6 +15,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { generateInviteCode, loadState, saveState } from "@/lib/store";
+import { SiteFooter } from "@/components/SiteFooter";
 import { Business, InviteCode, StamplyState } from "@/lib/types";
 
 export default function SuperAdminPage() {
@@ -120,7 +121,7 @@ export default function SuperAdminPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] flex flex-col">
       <header className="sticky top-0 z-40 border-b border-[var(--rule)] bg-[var(--paper)]/95 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -498,6 +499,9 @@ export default function SuperAdminPage() {
           </div>
         )}
       </main>
+      <div className="mt-auto">
+        <SiteFooter />
+      </div>
     </div>
   );
 }

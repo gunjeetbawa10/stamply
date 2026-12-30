@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Lock, ShieldCheck, Store } from "lucide-react";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 import { setDemoSession } from "@/lib/store";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
@@ -59,12 +61,10 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] flex flex-col justify-center items-center px-6 py-12">
-      <Link href="/" className="font-display text-3xl font-semibold tracking-tight mb-8">
-        Stamply
-      </Link>
-
-      <div className="w-full max-w-md bg-[var(--surface)] border border-[var(--rule)] p-8">
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] flex flex-col">
+      <SiteHeader />
+      <main className="flex-1 flex flex-col justify-center items-center px-6 py-12">
+        <div className="w-full max-w-md bg-[var(--surface)] border-2 border-[var(--ink)] p-8 shadow-[8px_8px_0px_#DDD6C8]">
         <h1 className="font-display text-3xl font-medium">Sign in</h1>
         <p className="text-sm text-[var(--ink-muted)] mt-1">
           Access your loyalty dashboard, scanner, or invite console.
@@ -142,7 +142,9 @@ export default function LoginPage() {
             <Lock className="w-3 h-3" strokeWidth={1.5} /> Register here
           </Link>
         </p>
-      </div>
+        </div>
+      </main>
+      <SiteFooter />
     </div>
   );
 }

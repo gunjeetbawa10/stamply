@@ -1,19 +1,39 @@
+"use client";
+
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
+
+const wordmark = "Stamply".split("");
 
 export function SiteFooter() {
+  const reduced = useReducedMotion();
+
   return (
-    <footer className="bg-[var(--ink)] text-[var(--chalk)] border-t border-[var(--ink)]">
+    <footer className="bg-[var(--ink)] text-[var(--chalk)] border-t-2 border-[var(--ink)]">
       <div className="max-w-7xl mx-auto px-6 py-16">
         <div className="grid sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/15">
           <div className="lg:col-span-4 space-y-4">
-            <p className="font-display text-3xl font-semibold tracking-tight">Stamply</p>
+            <Link href="/" className="inline-flex font-display text-3xl font-semibold tracking-tight">
+              {wordmark.map((letter, idx) => (
+                <motion.span
+                  key={idx}
+                  initial={reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: -8 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: reduced ? 0 : idx * 0.05, duration: 0.2 }}
+                >
+                  {letter}
+                </motion.span>
+              ))}
+            </Link>
             <p className="text-sm text-zinc-400 max-w-xs leading-relaxed">
               Built in Preston by people who drink the coffee. Apple Wallet and Google Wallet
-              passes for independent local shops — no customer apps, no per-customer fees.
+              passes for independent local shops — zero customer apps, zero per-customer fees.
             </p>
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent)]">
+            <div className="inline-flex items-center gap-2 border border-white/15 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent)]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
               Preston Pilot · PR1 · UK
-            </p>
+            </div>
           </div>
 
           <div className="lg:col-span-2 space-y-3">
@@ -45,7 +65,7 @@ export function SiteFooter() {
               Access
             </p>
             <ul className="space-y-2.5 text-sm text-zinc-200">
-              <li><Link href="/login" className="hover:text-[var(--accent)] transition-colors">Sign in</Link></li>
+              <li><Link href="/login" className="hover:text-[var(--accent)] transition-colors">Log in</Link></li>
               <li><Link href="/register" className="hover:text-[var(--accent)] transition-colors">Invite registration</Link></li>
               <li><Link href="/dashboard" className="hover:text-[var(--accent)] transition-colors">Owner dashboard</Link></li>
               <li><Link href="/admin" className="hover:text-[var(--accent)] transition-colors">Super Admin</Link></li>
@@ -67,8 +87,8 @@ export function SiteFooter() {
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-[11px] text-zinc-400">
-          <p>© 2026 Stamply. All rights reserved. No data sold. No soggy cardboard.</p>
-          <p>England &amp; Wales · UK GDPR Compliant</p>
+          <p>© 2026 Stamply. Built in Preston by people who drink the coffee.</p>
+          <p>England &amp; Wales · UK GDPR Compliant · Zero Data Sold</p>
         </div>
       </div>
     </footer>

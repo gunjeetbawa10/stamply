@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 
 const faqs = [
   {
     q: "Do my customers have to download an app?",
-    a: "God, no. Nobody wants an 87MB app cluttering their phone just to earn a free flat white. They scan your QR code, drop their name and email (phone optional), and save the pass directly into Apple Wallet or Google Wallet.",
+    a: "God, no. Nobody wants an 87MB app cluttering their phone just to earn a free flat white. They scan your QR code, drop their first name and email (phone optional), and save the pass directly into Apple Wallet or Google Wallet.",
   },
   {
     q: "Why shouldn't I just stick with paper punch cards?",
@@ -12,11 +14,19 @@ const faqs = [
   },
   {
     q: "Do you charge extra when my customer list grows?",
-    a: "No. Charging a local business more money for successfully growing its regulars is predatory. One flat GBP fee. Unlimited members. Unlimited stamps.",
+    a: "No. Charging a local business more money for successfully growing its regulars feels backwards. Flat GBP pricing, zero commission, zero per-customer fees.",
+  },
+  {
+    q: "How does Measured Uplift work?",
+    a: "When you send a win-back message to lapsed regulars, we automatically hold back a random 10% control group. Then we compare the return rate of both groups so you see real incremental visits — not guesses.",
+  },
+  {
+    q: "What is the Preston Shared Card?",
+    a: "An optional neighbourhood pass that lets regulars earn across participating independent shops in Preston — e.g. earn at your café and spend at the barber down the road.",
   },
   {
     q: "What if my staff hate tech and panic during a rush?",
-    a: "If they can unlock a phone, they can use Stamply. One screen, one big red Stamp button, under two seconds per customer.",
+    a: "If they can unlock a phone, they can use Stamply. One screen, one big red Stamp button, under two seconds per customer, with offline queuing if the Wi-Fi drops.",
   },
   {
     q: "Why is registration invite-only right now?",
@@ -24,22 +34,15 @@ const faqs = [
   },
   {
     q: "Is this UK GDPR compliant?",
-    a: "Yes. Separate unticked marketing consent at sign-up, full CSV/JSON export, 30-day permanent deletion, and zero data selling.",
+    a: "Yes. Separate unticked marketing consent at sign-up, full CSV/JSON export, 30-day permanent deletion, zero personal info on Wallet passes, and a signed Data Processing Agreement.",
   },
 ];
 
 export default function FaqPage() {
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
-      <header className="sticky top-0 z-40 bg-[var(--paper)]/95 backdrop-blur-sm border-b border-[var(--rule)]">
-        <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="font-display text-2xl font-semibold">Stamply</Link>
-          <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-[var(--ink-muted)] hover:text-[var(--ink)]">
-            <ArrowLeft className="w-4 h-4" strokeWidth={1.5} /> Back home
-          </Link>
-        </div>
-      </header>
-      <main className="max-w-4xl mx-auto px-6 py-16">
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] flex flex-col">
+      <SiteHeader />
+      <main className="flex-1 max-w-4xl mx-auto w-full px-6 py-16">
         <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)] mb-3">
           FAQs · No corporate waffle
         </p>
@@ -56,15 +59,22 @@ export default function FaqPage() {
           ))}
         </div>
 
-        <div className="mt-12">
+        <div className="mt-12 flex flex-wrap gap-3">
           <Link
             href="/register"
             className="inline-flex items-center gap-2 px-6 py-3.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)] text-sm font-medium"
           >
-            Redeem invite code <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+            Start free <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+          </Link>
+          <Link
+            href="/pricing"
+            className="inline-flex items-center gap-2 px-6 py-3.5 border-2 border-[var(--ink)] text-sm font-medium hover:bg-[var(--ink)] hover:text-[var(--chalk)] transition-colors"
+          >
+            View pricing
           </Link>
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }
