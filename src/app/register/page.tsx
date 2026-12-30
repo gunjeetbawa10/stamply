@@ -119,6 +119,7 @@ export default function RegisterPage() {
           activePasses: 0,
           totalStamps: 0,
           status: "pilot",
+          plan: "starter",
           createdAt: new Date().toISOString().slice(0, 10),
         });
       }

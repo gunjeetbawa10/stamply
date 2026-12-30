@@ -271,6 +271,19 @@ export default function CreateCardWizardPage() {
       activePasses: 1,
       totalStamps: 1,
       status: "pilot",
+      plan: "growth",
+      cardType: "stamp",
+      messagesUsed: 0,
+      locations: [`Main Counter, ${country}`],
+      staffMembers: [
+        {
+          id: `st-${Date.now()}`,
+          name: `${firstName.trim()} ${lastName.trim()}`.trim() || "Owner",
+          pin: String(Math.floor(1000 + Math.random() * 9000)),
+          role,
+          stampsToday: 1,
+        },
+      ],
       createdAt: new Date().toISOString().slice(0, 10),
     };
 

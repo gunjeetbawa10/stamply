@@ -71,6 +71,7 @@ function DynamicShopJoinContent() {
               activePasses: data.active_passes,
               totalStamps: data.total_stamps,
               status: data.status,
+              plan: data.plan || "free",
               createdAt: data.created_at,
             });
             return;

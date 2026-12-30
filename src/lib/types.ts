@@ -1,4 +1,49 @@
 export type UserRole = "super_admin" | "merchant";
+export type PlanTier = "free" | "starter" | "growth" | "pro";
+export type CardMechanic = "stamp" | "points" | "coupon" | "prepaid";
+
+export interface GeopushLocation {
+  id: string;
+  label: string;
+  address: string;
+  message: string;
+}
+
+export interface StaffMember {
+  id: string;
+  name: string;
+  pin: string;
+  role: "owner" | "manager" | "staff";
+  stampsToday: number;
+}
+
+export interface BusinessAutomations {
+  quietHoursBonus: boolean;
+  birthdayReward: boolean;
+  referralEnabled: boolean;
+  prestonSharedCard: boolean;
+  googleReviewUrl: string;
+}
+
+export interface FeatureOverrides {
+  pointsAndCoupons?: boolean;
+  prepaidCards?: boolean;
+  winBackAndUplift?: boolean;
+  geopush?: boolean;
+  sharedCard?: boolean;
+  accountantCsv?: boolean;
+  posAndApi?: boolean;
+}
+
+export interface CampaignLog {
+  id: string;
+  sentAt: string;
+  targetCount: number;
+  holdoutCount: number;
+  message: string;
+  returnedMessagedPct: number;
+  returnedHoldoutPct: number;
+}
 
 export interface Business {
   id: string;
@@ -20,6 +65,20 @@ export interface Business {
   totalStamps: number;
   status: "active" | "paused" | "pilot";
   createdAt: string;
+  // Plan & Entitlements
+  plan: PlanTier;
+  founderRateLocked?: boolean;
+  cardType?: CardMechanic;
+  messagesUsed?: number;
+  featureOverrides?: FeatureOverrides;
+  automations?: BusinessAutomations;
+  geopushLocations?: GeopushLocation[];
+  staffMembers?: StaffMember[];
+  campaigns?: CampaignLog[];
+  locations?: string[];
+  posConnected?: string[];
+  webhookUrl?: string;
+  apiKey?: string;
 }
 
 export interface InviteCode {
