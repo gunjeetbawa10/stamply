@@ -29,6 +29,7 @@ import {
 } from "@/components/WalletPassPreview";
 import { SiteFooter } from "@/components/SiteFooter";
 import { loadState, saveState } from "@/lib/store";
+import { hydrateStateFromSupabase } from "@/lib/supabase/sync";
 import { getBusinessEntitlements } from "@/lib/entitlements";
 import {
   Business,
@@ -110,6 +111,19 @@ export default function OwnerDashboardPage() {
     } else if (loaded.businesses[0]) {
       setSelectedBizId(loaded.businesses[0].id);
     }
+
+    hydrateStateFromSupabase(loaded).then((hydrated) => {
+      setState(hydrated);
+      if (bizParam && hydrated.businesses.some((b) => b.id === bizParam)) {
+        setSelectedBizId(bizParam);
+      } else if (hydrated.businesses[0]) {
+        setSelectedBizId((prev) =>
+          hydrated.businesses.some((b) => b.id === prev)
+            ? prev
+            : hydrated.businesses[0].id
+        );
+      }
+    });
   }, []);
 
   if (!state) return null;

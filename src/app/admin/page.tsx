@@ -16,6 +16,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { generateInviteCode, loadState, saveState } from "@/lib/store";
+import { hydrateStateFromSupabase } from "@/lib/supabase/sync";
 import { SiteFooter } from "@/components/SiteFooter";
 import { getBusinessEntitlements, PLAN_LIMITS } from "@/lib/entitlements";
 import {
@@ -56,7 +57,9 @@ export default function SuperAdminPage() {
   const [invBizId, setInvBizId] = useState<string>("");
 
   useEffect(() => {
-    setState(loadState());
+    const loaded = loadState();
+    setState(loaded);
+    hydrateStateFromSupabase(loaded).then((hydrated) => setState(hydrated));
   }, []);
 
   if (!state) return null;
