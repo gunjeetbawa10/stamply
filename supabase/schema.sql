@@ -53,6 +53,27 @@ alter table public.businesses add column if not exists automations jsonb not nul
 alter table public.businesses add column if not exists pos_connected jsonb not null default '[]'::jsonb;
 alter table public.businesses add column if not exists webhook_url text;
 alter table public.businesses add column if not exists api_key text;
+alter table public.businesses add column if not exists dodo_customer_id text;
+alter table public.businesses add column if not exists dodo_subscription_id text;
+alter table public.businesses add column if not exists dodo_subscription_status text not null default 'trialing';
+
+-- Dodo Payments Billing Audit Log
+create table if not exists public.billing_events (
+  id uuid primary key default gen_random_uuid(),
+  webhook_id text unique not null,
+  event_type text not null,
+  business_slug text,
+  dodo_subscription_id text,
+  dodo_customer_id text,
+  plan text,
+  payload jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+alter table public.billing_events enable row level security;
+drop policy if exists "Super admin reads billing events" on public.billing_events;
+create policy "Super admin reads billing events"
+  on public.billing_events for select using (public.is_super_admin());
 
 create index if not exists idx_businesses_slug on public.businesses(slug);
 

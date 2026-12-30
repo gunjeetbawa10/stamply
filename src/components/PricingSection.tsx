@@ -12,6 +12,47 @@ interface PricingSectionProps {
 
 export function PricingSection({ compact = false }: PricingSectionProps) {
   const [annual, setAnnual] = useState(true);
+  const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
+  const [checkoutNotice, setCheckoutNotice] = useState<string | null>(null);
+
+  const handleCheckout = async (planId: "free" | "starter" | "growth" | "pro", founderOffer = false) => {
+    if (planId === "free") {
+      window.location.href = "/create";
+      return;
+    }
+    setLoadingPlan(founderOffer ? "founder" : planId);
+    setCheckoutNotice(null);
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          plan: planId,
+          billingCycle: annual ? "annual" : "monthly",
+          founderOffer,
+        }),
+      });
+      const data = await res.json();
+      if (data.ok && data.checkout_url) {
+        window.location.href = data.checkout_url;
+        return;
+      }
+      if (data.demo && data.fallback_url) {
+        setCheckoutNotice(
+          "Dodo Payments keys are not added in Vercel yet — opening the 1-minute card builder so you can start free right away."
+        );
+        setTimeout(() => {
+          window.location.href = data.fallback_url;
+        }, 1400);
+        return;
+      }
+      setCheckoutNotice(data.error || "Could not start Dodo checkout. Please try again.");
+    } catch {
+      setCheckoutNotice("Network error starting Dodo Payments checkout.");
+    } finally {
+      setLoadingPlan(null);
+    }
+  };
 
   return (
     <div className="w-full">
@@ -81,13 +122,22 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
             </p>
           </div>
         </div>
-        <Link
-          href="/register"
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)] text-xs font-mono uppercase tracking-wider shrink-0 transition-colors"
+        <button
+          type="button"
+          onClick={() => handleCheckout("growth", true)}
+          disabled={loadingPlan !== null}
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)] text-xs font-mono uppercase tracking-wider shrink-0 transition-colors cursor-pointer disabled:opacity-50"
         >
-          Claim a spot <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
+          {loadingPlan === "founder" ? "Opening Dodo…" : "Claim a spot"}{" "}
+          <ArrowRight className="w-3.5 h-3.5" />
+        </button>
       </div>
+
+      {checkoutNotice && (
+        <div className="mb-6 p-4 border-2 border-[var(--ink)] bg-[var(--surface)] font-mono text-xs text-[var(--ink)]">
+          {checkoutNotice}
+        </div>
+      )}
 
       {/* 4 Plan Cards (Identical on Home and /pricing) */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-7">
@@ -170,16 +220,18 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
               </div>
 
               <div className="mt-7 space-y-2">
-                <Link
-                  href="/register"
-                  className={`w-full inline-flex items-center justify-center py-2.5 text-sm font-medium transition-colors ${
+                <button
+                  type="button"
+                  disabled={loadingPlan !== null}
+                  onClick={() => handleCheckout(plan.id)}
+                  className={`w-full inline-flex items-center justify-center py-2.5 text-sm font-medium transition-colors cursor-pointer disabled:opacity-50 ${
                     plan.highlight
                       ? "bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)]"
                       : "border border-[var(--ink)] text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--chalk)]"
                   }`}
                 >
-                  {plan.cta}
-                </Link>
+                  {loadingPlan === plan.id ? "Opening Dodo Checkout…" : plan.cta}
+                </button>
                 {plan.footerNote && (
                   <p className="text-center font-mono text-[10px] text-[var(--ink-muted)]">
                     {plan.footerNote}

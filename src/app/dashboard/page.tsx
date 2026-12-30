@@ -91,6 +91,8 @@ export default function OwnerDashboardPage() {
   const [activeTab, setActiveTab] = useState<DashTab>("overview");
   const [copiedJoin, setCopiedJoin] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [upgradingPlan, setUpgradingPlan] = useState<string | null>(null);
+  const [billingBanner, setBillingBanner] = useState<string | null>(null);
 
   // Form states for Geopush, Staff, Locations
   const [geoLabel, setGeoLabel] = useState("");
@@ -104,6 +106,13 @@ export default function OwnerDashboardPage() {
     setState(loaded);
     const params = new URLSearchParams(window.location.search);
     const bizParam = params.get("biz");
+    const billingStatus = params.get("billing");
+    const upgradedPlan = params.get("plan");
+    if (billingStatus === "success") {
+      setBillingBanner(
+        `Dodo Payments checkout complete${upgradedPlan ? ` — ${upgradedPlan.toUpperCase()} plan activated` : ""}!`
+      );
+    }
     if (bizParam && loaded.businesses.some((b) => b.id === bizParam)) {
       setSelectedBizId(bizParam);
     } else if (loaded.session?.businessId) {
@@ -308,6 +317,40 @@ export default function OwnerDashboardPage() {
     showToast("Added new shop location.");
   };
 
+  const handleStartDodoUpgrade = async (
+    targetPlan: "starter" | "growth" | "pro",
+    billingCycle: "monthly" | "annual" = "monthly"
+  ) => {
+    setUpgradingPlan(targetPlan);
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          plan: targetPlan,
+          billingCycle,
+          businessId: business.id,
+          businessSlug: business.slug,
+          customerEmail: state.session?.email,
+          customerName: state.session?.fullName || business.name,
+        }),
+      });
+      const data = await res.json();
+      if (data.ok && data.checkout_url) {
+        window.location.href = data.checkout_url;
+        return;
+      }
+      showToast(
+        data.message ||
+          "Add DODO_PAYMENTS_API_KEY + product IDs in Vercel to open live Dodo Checkout."
+      );
+    } catch {
+      showToast("Could not connect to Dodo Payments checkout.");
+    } finally {
+      setUpgradingPlan(null);
+    }
+  };
+
   const handleTogglePos = (posName: string) => {
     if (!ent.posAndApi) return;
     const exists = posList.includes(posName);
@@ -367,6 +410,18 @@ export default function OwnerDashboardPage() {
       <main className="max-w-7xl mx-auto w-full px-5 sm:px-6 py-8 sm:py-10 grid lg:grid-cols-12 gap-8 flex-1">
         {/* LEFT 8 COLUMNS: WORKSPACE */}
         <div className="lg:col-span-8 space-y-6">
+          {billingBanner && (
+            <div className="p-4 border-2 border-[var(--success)] bg-[var(--surface)] text-sm font-medium text-[var(--success)] flex items-center justify-between gap-3">
+              <span>{billingBanner}</span>
+              <button
+                type="button"
+                onClick={() => setBillingBanner(null)}
+                className="font-mono text-xs underline cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent)]">
@@ -911,9 +966,61 @@ export default function OwnerDashboardPage() {
             </div>
           )}
 
-          {/* TAB 4: PRO — ACCOUNTANT, MULTI-SITE, POS & API */}
+          {/* TAB 4: PRO — BILLING (DODO PAYMENTS), ACCOUNTANT, MULTI-SITE, POS & API */}
           {activeTab === "pro" && (
             <div className="space-y-6">
+              {/* Dodo Payments Billing Card */}
+              <div className="bg-[var(--surface)] border-2 border-[var(--ink)] p-6 space-y-4 shadow-[6px_6px_0px_#DDD6C8]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent)] font-semibold">
+                      Powered by Dodo Payments · Merchant of Record
+                    </p>
+                    <h2 className="font-display text-2xl font-medium mt-0.5">
+                      Subscription &amp; Billing ({ent.label})
+                    </h2>
+                  </div>
+                  <span className="font-mono text-[10px] uppercase px-2.5 py-1 bg-[var(--ink)] text-[var(--chalk)] self-start">
+                    0% Commission
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+                  Upgrade or switch plans securely via Dodo Payments hosted checkout. UK VAT,
+                  invoices, and subscription webhooks are handled automatically.
+                </p>
+                <div className="grid sm:grid-cols-3 gap-3">
+                  {(
+                    [
+                      { id: "starter", name: "Starter", price: "£15/mo" },
+                      { id: "growth", name: "Growth", price: "£29/mo" },
+                      { id: "pro", name: "Pro", price: "£59/mo" },
+                    ] as const
+                  ).map((p) => {
+                    const isCurrent = business.plan === p.id;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        disabled={isCurrent || upgradingPlan !== null}
+                        onClick={() => handleStartDodoUpgrade(p.id, "monthly")}
+                        className={`p-3.5 border text-left transition-colors ${
+                          isCurrent
+                            ? "border-[var(--success)] bg-[var(--paper)] opacity-85 cursor-default"
+                            : "border-[var(--ink)] bg-[var(--paper)] hover:bg-[var(--ink)] hover:text-[var(--chalk)] cursor-pointer"
+                        }`}
+                      >
+                        <p className="font-mono text-[10px] uppercase opacity-75">
+                          {isCurrent ? "Current Plan" : "Dodo Checkout"}
+                        </p>
+                        <p className="font-display text-lg font-medium mt-0.5">
+                          {upgradingPlan === p.id ? "Opening…" : `${p.name} · ${p.price}`}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* Accountant Liability CSV */}
               <div className="bg-[var(--surface)] border border-[var(--ink)] p-6 space-y-4">
                 <div className="flex items-start justify-between gap-4">
