@@ -23,12 +23,15 @@ import {
 } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { WalletPassPreview } from "@/components/WalletPassPreview";
+import {
+  CardDesignStyle,
+  WalletPassPreview,
+} from "@/components/WalletPassPreview";
 import { loadState, saveState } from "@/lib/store";
 import { Business } from "@/lib/types";
 
 interface DesignTemplate {
-  id: string;
+  id: CardDesignStyle;
   name: string;
   vibe: string;
   headerBg: string;
@@ -39,75 +42,75 @@ interface DesignTemplate {
 
 const CARD_DESIGNS: DesignTemplate[] = [
   {
-    id: "stamp-ink",
+    id: "classic",
     name: "Stamp & Ink",
-    vibe: "Classic counter cream & postal red",
+    vibe: "Classic counter header + circular ink rings",
     headerBg: "#17181B",
     accentColor: "#D9432F",
     cardBg: "#FBF8F2",
     stampsRequired: 8,
   },
   {
-    id: "espresso-noir",
-    name: "Espresso Noir",
-    vibe: "Deep roast ink & burnished ochre",
-    headerBg: "#1E1713",
+    id: "ticket",
+    name: "Roastery Ticket",
+    vibe: "Notched stub edges + vintage star punches",
+    headerBg: "#261A14",
     accentColor: "#B45309",
-    cardBg: "#FAF6F0",
+    cardBg: "#FAF6EE",
     stampsRequired: 8,
   },
   {
-    id: "matcha-house",
-    name: "Matcha House",
-    vibe: "Botanical pine & crisp paper",
-    headerBg: "#143124",
-    accentColor: "#2F7D4F",
-    cardBg: "#F7FAF7",
-    stampsRequired: 8,
-  },
-  {
-    id: "boulangerie",
-    name: "Boulangerie",
-    vibe: "Warm flour linen & claret stamp",
-    headerBg: "#4A1D24",
-    accentColor: "#BE123C",
-    cardBg: "#FCF8F5",
-    stampsRequired: 6,
-  },
-  {
-    id: "midnight-barber",
-    name: "Midnight Barber",
-    vibe: "Slate charcoal & crisp crimson",
-    headerBg: "#0F172A",
-    accentColor: "#DC2626",
-    cardBg: "#F8FAFC",
-    stampsRequired: 6,
-  },
-  {
-    id: "high-street-red",
-    name: "High Street Red",
-    vibe: "Bold postal header & warm ivory",
+    id: "awning",
+    name: "Café Awning",
+    vibe: "Striped bistro canopy + rounded badge stamps",
     headerBg: "#B4331F",
-    accentColor: "#17181B",
-    cardBg: "#FBF8F2",
+    accentColor: "#D9432F",
+    cardBg: "#FCF8F2",
     stampsRequired: 8,
   },
   {
-    id: "olive-studio",
-    name: "Olive Studio",
-    vibe: "Earthy olive & deep moss",
-    headerBg: "#2E3524",
-    accentColor: "#4D7C0F",
-    cardBg: "#F9FAF5",
-    stampsRequired: 10,
-  },
-  {
-    id: "minimal-mono",
-    name: "Minimal Mono",
-    vibe: "Gallery white & stark black ink",
+    id: "ledger",
+    name: "Swiss Ledger",
+    vibe: "Ruled architectural grid + bold index numeral",
     headerBg: "#17181B",
     accentColor: "#17181B",
     cardBg: "#FFFFFF",
+    stampsRequired: 8,
+  },
+  {
+    id: "seal",
+    name: "Archival Seal",
+    vibe: "Double-framed italic crest + registration marks",
+    headerBg: "#4A1D24",
+    accentColor: "#9F1239",
+    cardBg: "#FBF7F4",
+    stampsRequired: 6,
+  },
+  {
+    id: "split",
+    name: "Boutique Split",
+    vibe: "Two-tone block header + live progress bar",
+    headerBg: "#0F172A",
+    accentColor: "#D9432F",
+    cardBg: "#F8FAFC",
+    stampsRequired: 8,
+  },
+  {
+    id: "botanical",
+    name: "Botanical Studio",
+    vibe: "Drawn leaf sprigs + calm natural layout",
+    headerBg: "#143124",
+    accentColor: "#2F7D4F",
+    cardBg: "#F6FAF6",
+    stampsRequired: 8,
+  },
+  {
+    id: "poster",
+    name: "Bold Poster",
+    vibe: "Oversized uppercase type + solid block stamps",
+    headerBg: "#17181B",
+    accentColor: "#D9432F",
+    cardBg: "#F4EFE6",
     stampsRequired: 8,
   },
 ];
@@ -142,11 +145,11 @@ const COUNTRIES = [
 
 const COLOR_SWATCHES = [
   { label: "Shop Ink", header: "#17181B", accent: "#D9432F" },
-  { label: "Postal Red", header: "#B4331F", accent: "#17181B" },
+  { label: "Postal Red", header: "#B4331F", accent: "#D9432F" },
   { label: "Till Green", header: "#143124", accent: "#2F7D4F" },
-  { label: "Espresso", header: "#2B1D14", accent: "#B45309" },
-  { label: "Claret", header: "#4A1D24", accent: "#BE123C" },
-  { label: "Navy Slate", header: "#1E293B", accent: "#D9432F" },
+  { label: "Espresso", header: "#261A14", accent: "#B45309" },
+  { label: "Claret", header: "#4A1D24", accent: "#9F1239" },
+  { label: "Navy Slate", header: "#0F172A", accent: "#D9432F" },
   { label: "Olive", header: "#2E3524", accent: "#4D7C0F" },
 ];
 
@@ -159,11 +162,8 @@ const TIMELINES = [
 
 export default function CreateCardWizardPage() {
   const router = useRouter();
-
-  // Step 1..6
   const [step, setStep] = useState<number>(1);
 
-  // Form state
   const [selectedDesign, setSelectedDesign] = useState<DesignTemplate>(CARD_DESIGNS[0]);
   const [placeType, setPlaceType] = useState<string>("Café");
   const [customPlace, setCustomPlace] = useState<string>("");
@@ -176,7 +176,6 @@ export default function CreateCardWizardPage() {
   const [logoUrl, setLogoUrl] = useState<string | undefined>(undefined);
   const [photoUrl, setPhotoUrl] = useState<string | undefined>(undefined);
 
-  // Contact details
   const [firstName, setFirstName] = useState<string>("");
   const [lastName, setLastName] = useState<string>("");
   const [email, setEmail] = useState<string>("");
@@ -268,14 +267,14 @@ export default function CreateCardWizardPage() {
       <SiteHeader />
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-5 sm:px-6 py-10 sm:py-14">
-        {/* Top Progress Bar */}
+        {/* Progress Indicator */}
         <div className="mb-10">
           <div className="flex items-center justify-between gap-4 mb-3">
             <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
               Step {step} of 6 · {stepLabels[step - 1]}
             </p>
             <p className="font-mono text-xs text-[var(--ink-muted)]">
-              Takes under 1 minute
+              1-minute Wallet builder
             </p>
           </div>
           <div className="grid grid-cols-6 gap-1.5">
@@ -290,7 +289,7 @@ export default function CreateCardWizardPage() {
           </div>
         </div>
 
-        {/* STEP 1: FULL-WIDTH 8 DESIGN OPTIONS + START BUTTON */}
+        {/* STEP 1: 8 STRUCTURALLY UNIQUE CARD DESIGNS + START BUTTON */}
         {step === 1 ? (
           <motion.div
             key="step-1"
@@ -301,11 +300,11 @@ export default function CreateCardWizardPage() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
                 <h1 className="font-display text-4xl sm:text-6xl font-medium tracking-[-0.03em] leading-[1.02]">
-                  Pick a card <em className="italic font-normal">design.</em>
+                  Pick a unique card <em className="italic font-normal">layout.</em>
                 </h1>
                 <p className="mt-3 text-base sm:text-lg text-[var(--ink-muted)] max-w-xl">
-                  Choose one of our eight counter-tested Wallet designs to begin. You can tweak
-                  colours, logo, and photos in a moment.
+                  Eight distinct card architectures — from notched roastery tickets and café
+                  awnings to Swiss grids and botanical frames. Pick your favourite and tap Start.
                 </p>
               </div>
               <button
@@ -317,65 +316,45 @@ export default function CreateCardWizardPage() {
               </button>
             </div>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {CARD_DESIGNS.map((design) => {
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {CARD_DESIGNS.map((design, i) => {
                 const isSelected = selectedDesign.id === design.id;
                 return (
-                  <button
+                  <motion.button
                     key={design.id}
                     type="button"
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.04, duration: 0.25 }}
                     onClick={() => handleSelectDesign(design)}
-                    className={`text-left border-2 transition-all cursor-pointer overflow-hidden flex flex-col justify-between ${
+                    className={`text-left p-3.5 border-2 transition-all cursor-pointer flex flex-col justify-between bg-[var(--surface)] ${
                       isSelected
                         ? "border-[var(--ink)] shadow-[8px_8px_0px_#D9432F] -translate-y-1"
-                        : "border-[var(--rule)] hover:border-[var(--ink)] bg-[var(--surface)]"
+                        : "border-[var(--rule)] hover:border-[var(--ink)]"
                     }`}
                   >
-                    {/* Mini Card Visual */}
-                    <div style={{ backgroundColor: design.cardBg }} className="w-full">
-                      <div
-                        style={{ backgroundColor: design.headerBg }}
-                        className="px-4 py-3 text-[var(--chalk)] flex items-center justify-between"
-                      >
-                        <span className="font-display text-sm font-medium truncate">
-                          {design.name}
-                        </span>
-                        <span className="font-mono text-[10px] opacity-80">
-                          4/{design.stampsRequired}
-                        </span>
-                      </div>
-                      <div className="p-4">
-                        <div className="grid grid-cols-4 gap-2">
-                          {Array.from({ length: Math.min(8, design.stampsRequired) }).map(
-                            (_, idx) => {
-                              const filled = idx < 4;
-                              return (
-                                <div
-                                  key={idx}
-                                  style={{
-                                    borderColor: filled ? design.accentColor : "#DDD6C8",
-                                    color: filled ? design.accentColor : "#9CA3AF",
-                                  }}
-                                  className="aspect-square rounded-full border-2 flex items-center justify-center text-[10px]"
-                                >
-                                  {filled ? (
-                                    <Coffee className="w-3.5 h-3.5" strokeWidth={1.75} />
-                                  ) : (
-                                    idx + 1
-                                  )}
-                                </div>
-                              );
-                            }
-                          )}
-                        </div>
-                      </div>
+                    <div className="w-full pointer-events-none">
+                      <WalletPassPreview
+                        businessName={design.name}
+                        designStyle={design.id}
+                        headerBg={design.headerBg}
+                        accentColor={design.accentColor}
+                        cardBg={design.cardBg}
+                        totalStamps={design.stampsRequired}
+                        initialStamps={4}
+                        interactive={false}
+                        compact
+                      />
                     </div>
 
-                    {/* Footer info */}
-                    <div className="px-4 py-3 bg-[var(--surface)] border-t border-[var(--rule)] flex items-center justify-between gap-2">
+                    <div className="mt-3.5 pt-3 border-t border-[var(--rule)] flex items-center justify-between gap-2">
                       <div>
-                        <p className="font-medium text-sm text-[var(--ink)]">{design.name}</p>
-                        <p className="text-[11px] text-[var(--ink-muted)]">{design.vibe}</p>
+                        <p className="font-medium text-sm text-[var(--ink)]">
+                          0{i + 1} · {design.name}
+                        </p>
+                        <p className="text-[11px] text-[var(--ink-muted)] mt-0.5 leading-snug">
+                          {design.vibe}
+                        </p>
                       </div>
                       {isSelected && (
                         <span className="w-6 h-6 bg-[var(--accent)] text-[var(--chalk)] flex items-center justify-center shrink-0">
@@ -383,7 +362,7 @@ export default function CreateCardWizardPage() {
                         </span>
                       )}
                     </div>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -392,7 +371,7 @@ export default function CreateCardWizardPage() {
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="inline-flex items-center justify-center gap-2 px-10 py-4 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)] text-base font-medium shadow-[6px_6px_0px_#17181B] transition-colors cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-10 py-4 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)] text-base font-medium shadow-[6px_6px_0px_#17181B] transition-colors cursor-pointer"
               >
                 Start <ArrowRight className="w-4 h-4" />
               </button>
@@ -403,7 +382,7 @@ export default function CreateCardWizardPage() {
           <div className="grid lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-7 bg-[var(--surface)] border-2 border-[var(--ink)] p-6 sm:p-9 shadow-[8px_8px_0px_#DDD6C8]">
               <AnimatePresence mode="wait">
-                {/* STEP 2: PLACE TYPE */}
+                {/* STEP 2 */}
                 {step === 2 && (
                   <motion.div
                     key="step-2"
@@ -418,7 +397,7 @@ export default function CreateCardWizardPage() {
                         What kind of place do you run?
                       </h1>
                       <p className="text-sm text-[var(--ink-muted)] mt-1.5">
-                        We&apos;ll pre-fill a reward rule that fits your counter.
+                        We&apos;ll tailor the reward wording to match your counter.
                       </p>
                     </div>
 
@@ -483,7 +462,7 @@ export default function CreateCardWizardPage() {
                   </motion.div>
                 )}
 
-                {/* STEP 3: BUSINESS NAME (REAL-TIME CARD UPDATE) */}
+                {/* STEP 3 */}
                 {step === 3 && (
                   <motion.div
                     key="step-3"
@@ -498,7 +477,9 @@ export default function CreateCardWizardPage() {
                         What&apos;s your business name?
                       </h1>
                       <p className="text-sm text-[var(--ink-muted)] mt-1.5">
-                        Watch it appear on your Wallet card in real time as you type.
+                        Watch it appear live on your{" "}
+                        <strong className="text-[var(--ink)]">{selectedDesign.name}</strong> card
+                        as you type.
                       </p>
                     </div>
 
@@ -549,7 +530,7 @@ export default function CreateCardWizardPage() {
                   </motion.div>
                 )}
 
-                {/* STEP 4: COUNTRY, CARD COLOUR, LOGO & PHOTO */}
+                {/* STEP 4 */}
                 {step === 4 && (
                   <motion.div
                     key="step-4"
@@ -561,10 +542,10 @@ export default function CreateCardWizardPage() {
                   >
                     <div>
                       <h1 className="font-display text-3xl sm:text-4xl font-medium">
-                        Make it look unmistakably yours.
+                        Country, colours, logo &amp; photos.
                       </h1>
                       <p className="text-sm text-[var(--ink-muted)] mt-1.5">
-                        Pick your country, card colours, and drop in your logo or shop photo.
+                        Every tweak updates your Wallet pass preview instantly.
                       </p>
                     </div>
 
@@ -589,7 +570,7 @@ export default function CreateCardWizardPage() {
                       <label className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)] mb-2">
                         <Palette className="w-3.5 h-3.5" /> Card colour
                       </label>
-                      <div className="flex flex-wrap items-center gap-2.5">
+                      <div className="flex flex-wrap items-center gap-2">
                         {COLOR_SWATCHES.map((swatch) => {
                           const active =
                             headerBg === swatch.header && accentColor === swatch.accent;
@@ -627,7 +608,6 @@ export default function CreateCardWizardPage() {
                       </div>
                     </div>
 
-                    {/* Logo & Cover Photo Uploads */}
                     <div className="grid sm:grid-cols-2 gap-4">
                       <label className="border-2 border-dashed border-[var(--rule)] hover:border-[var(--ink)] bg-[var(--paper)] p-4 flex flex-col items-center justify-center text-center cursor-pointer transition-colors">
                         <Upload className="w-5 h-5 text-[var(--accent)] mb-2" strokeWidth={1.5} />
@@ -635,7 +615,7 @@ export default function CreateCardWizardPage() {
                           {logoUrl ? "Change shop logo" : "Add your logo"}
                         </span>
                         <span className="text-[11px] text-[var(--ink-muted)] mt-0.5">
-                          PNG or JPG (square works best)
+                          PNG or JPG
                         </span>
                         <input
                           type="file"
@@ -651,7 +631,7 @@ export default function CreateCardWizardPage() {
                           {photoUrl ? "Change shop photo" : "Add a shop photo"}
                         </span>
                         <span className="text-[11px] text-[var(--ink-muted)] mt-0.5">
-                          Appears as a strip on the card
+                          Cover strip on the card
                         </span>
                         <input
                           type="file"
@@ -681,7 +661,7 @@ export default function CreateCardWizardPage() {
                   </motion.div>
                 )}
 
-                {/* STEP 5: OWNER / MANAGER CONTACT DETAILS */}
+                {/* STEP 5 */}
                 {step === 5 && (
                   <motion.div
                     key="step-5"
@@ -696,7 +676,7 @@ export default function CreateCardWizardPage() {
                         Who are we setting this up for?
                       </h1>
                       <p className="text-sm text-[var(--ink-muted)] mt-1.5">
-                        We&apos;ll send your printable QR counter poster straight to your inbox.
+                        Enter your details so we can open your live dashboard.
                       </p>
                     </div>
 
@@ -799,7 +779,7 @@ export default function CreateCardWizardPage() {
                   </motion.div>
                 )}
 
-                {/* STEP 6: WHEN WOULD YOU LIKE IT RUNNING? */}
+                {/* STEP 6 */}
                 {step === 6 && (
                   <motion.div
                     key="step-6"
@@ -814,7 +794,7 @@ export default function CreateCardWizardPage() {
                         When would you like your card running?
                       </h1>
                       <p className="text-sm text-[var(--ink-muted)] mt-1.5">
-                        Pick your pace — we&apos;ll drop you straight into your live dashboard next.
+                        Pick your pace — then jump straight into your live dashboard.
                       </p>
                     </div>
 
@@ -874,11 +854,12 @@ export default function CreateCardWizardPage() {
             {/* RIGHT COLUMN: REAL-TIME LIVE CARD PREVIEW */}
             <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-3">
               <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)] text-center">
-                Live Wallet Card Preview · {country}
+                Live Preview · {selectedDesign.name} · {country}
               </p>
               <WalletPassPreview
                 businessName={businessName || "Your Shop Name"}
                 rewardTitle={rewardTitle}
+                designStyle={selectedDesign.id}
                 totalStamps={selectedDesign.stampsRequired}
                 headerBg={headerBg}
                 accentColor={accentColor}

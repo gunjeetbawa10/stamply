@@ -34,6 +34,11 @@ import {
   GeopushPhoneGraphic,
   UpliftChartGraphic,
 } from "@/components/BespokeGraphics";
+import {
+  ScrollFloatGraphic,
+  ScrollSpinSeal,
+  ScrollStampJourney,
+} from "@/components/ScrollMotionGraphics";
 
 const sectors = [
   {
@@ -379,6 +384,9 @@ export default function HomePage() {
         </motion.div>
       </div>
 
+      {/* Scroll-Driven 8-Stamp Journey (Mobile & Desktop) */}
+      <ScrollStampJourney />
+
       {/* Interactive Card Types Showcase (Matches & Beats TAPPI) */}
       <section className="border-b border-[var(--rule)] bg-[var(--paper)]">
         <div className="max-w-7xl mx-auto px-6 py-24">
@@ -438,7 +446,9 @@ export default function HomePage() {
             </div>
           </div>
           <div className="lg:col-span-6">
-            <GeopushPhoneGraphic />
+            <ScrollFloatGraphic offset={24}>
+              <GeopushPhoneGraphic />
+            </ScrollFloatGraphic>
           </div>
         </div>
       </section>
@@ -447,7 +457,9 @@ export default function HomePage() {
       <section className="border-b border-[var(--rule)] bg-[var(--paper)]">
         <div className="max-w-7xl mx-auto px-6 py-24 grid lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 order-2 lg:order-1">
-            <UpliftChartGraphic />
+            <ScrollFloatGraphic offset={22}>
+              <UpliftChartGraphic />
+            </ScrollFloatGraphic>
           </div>
           <div className="lg:col-span-6 order-1 lg:order-2 space-y-5">
             <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--success)]">
@@ -502,7 +514,9 @@ export default function HomePage() {
           </div>
 
           <div className="lg:col-span-6">
-            <PrintReceipt />
+            <ScrollFloatGraphic offset={20}>
+              <PrintReceipt />
+            </ScrollFloatGraphic>
           </div>
         </div>
       </section>
@@ -681,7 +695,10 @@ export default function HomePage() {
       {/* Final CTA Band */}
       <section className="bg-[var(--paper)] border-b border-[var(--ink)]">
         <div className="max-w-7xl mx-auto px-6 py-20 text-center">
-          <div className="max-w-3xl mx-auto bg-[var(--surface)] border-2 border-[var(--ink)] p-10 sm:p-14 shadow-[10px_10px_0px_#17181B]">
+          <div className="max-w-3xl mx-auto bg-[var(--surface)] border-2 border-[var(--ink)] p-8 sm:p-14 shadow-[10px_10px_0px_#17181B] relative">
+            <div className="hidden sm:block absolute -top-10 -right-8">
+              <ScrollSpinSeal text="FREE TRIAL · 30 DAYS" />
+            </div>
             <Stamp className="w-6 h-6 text-[var(--accent)] mx-auto mb-4" strokeWidth={1.5} />
             <h2 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.06]">
               Your regulars already have a wallet. Give them something to put in it.

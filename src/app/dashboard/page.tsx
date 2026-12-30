@@ -11,7 +11,10 @@ import {
   Stamp,
   Users,
 } from "lucide-react";
-import { WalletPassPreview } from "@/components/WalletPassPreview";
+import {
+  CardDesignStyle,
+  WalletPassPreview,
+} from "@/components/WalletPassPreview";
 import { SiteFooter } from "@/components/SiteFooter";
 import { loadState, saveState } from "@/lib/store";
 import { StamplyState } from "@/lib/types";
@@ -253,6 +256,7 @@ export default function OwnerDashboardPage() {
             <WalletPassPreview
               businessName={business.name}
               rewardTitle={business.rewardTitle}
+              designStyle={(business.designId as CardDesignStyle) || "classic"}
               totalStamps={business.stampsRequired}
               headerBg={business.brandColor}
               accentColor={business.accentColor}
