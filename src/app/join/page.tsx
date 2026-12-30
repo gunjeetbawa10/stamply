@@ -7,12 +7,31 @@ import { ArrowLeft, ArrowRight, Check, Smartphone } from "lucide-react";
 import { WalletPassPreview } from "@/components/WalletPassPreview";
 import { loadState, saveState } from "@/lib/store";
 
+const DOMAIN_TYPOS: Record<string, string> = {
+  "gmial.com": "gmail.com",
+  "gmal.com": "gmail.com",
+  "hotmial.com": "hotmail.com",
+  "yaho.com": "yahoo.com",
+  "outlok.com": "outlook.com",
+  "icloud.co": "icloud.com",
+};
+
+function getEmailSuggestion(email: string): string | null {
+  const parts = email.trim().toLowerCase().split("@");
+  if (parts.length !== 2) return null;
+  const fixed = DOMAIN_TYPOS[parts[1]];
+  return fixed ? `${parts[0]}@${fixed}` : null;
+}
+
 export default function CustomerJoinPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [joined, setJoined] = useState(false);
+  const [isReturning, setIsReturning] = useState(false);
+
+  const suggestion = getEmailSuggestion(email);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,11 +39,25 @@ export default function CustomerJoinPage() {
 
     const state = loadState();
     const targetBizId = state.businesses[0]?.id || "biz-amber-roast";
+    const cleanEmail = email.trim().toLowerCase();
+
+    const existing = state.customers.find(
+      (c) =>
+        c.businessId === targetBizId &&
+        c.contact.toLowerCase().includes(cleanEmail)
+    );
+
+    if (existing) {
+      setIsReturning(true);
+      setJoined(true);
+      return;
+    }
+
     state.customers.unshift({
       id: `cust-${Date.now()}`,
       businessId: targetBizId,
       name: name.trim(),
-      contact: phone.trim() ? `${email.trim()} · ${phone.trim()}` : email.trim(),
+      contact: phone.trim() ? `${cleanEmail} · ${phone.trim()}` : cleanEmail,
       stamps: 1,
       totalVisits: 1,
       rewardsRedeemed: 0,
@@ -36,6 +69,7 @@ export default function CustomerJoinPage() {
       state.businesses[0].totalStamps += 1;
     }
     saveState(state);
+    setIsReturning(false);
     setJoined(true);
   };
 
@@ -53,50 +87,63 @@ export default function CustomerJoinPage() {
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-[var(--surface)] border-2 border-[var(--ink)] p-7 sm:p-8"
+            className="bg-[var(--surface)] border-2 border-[var(--ink)] p-7 sm:p-8 shadow-[8px_8px_0px_#DDD6C8]"
           >
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] mb-2">
-              Amber Roast Coffee · Instant Card
+              Amber Roast Coffee
             </p>
             <h1 className="font-display text-3xl sm:text-4xl font-medium leading-tight">
-              Your loyalty card, minus the soggy cardboard.
+              Get your Amber Roast Coffee card.
             </h1>
             <p className="text-sm text-[var(--ink-muted)] mt-2">
-              Enter your details once. Save it straight to Apple Wallet or Google Wallet in under 30 seconds.
+              Takes 30 seconds. Less time than deciding what to order.
             </p>
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <div>
                 <label className="block text-xs font-medium text-[var(--ink)] mb-1.5">
-                  Full name <span className="text-[var(--accent)]">*</span>
+                  First name <span className="text-[var(--accent)]">*</span>
                 </label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Alex Mercer"
+                  placeholder="Your first name"
                   className="w-full px-3.5 py-2.5 bg-[var(--paper)] border border-[var(--rule)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-[var(--ink)] mb-1.5">
-                  Email address <span className="text-[var(--accent)]">*</span>
+                  Email, so we can send your card link <span className="text-[var(--accent)]">*</span>
                 </label>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="alex@example.com"
+                  placeholder="you@gmail.com"
                   className="w-full px-3.5 py-2.5 bg-[var(--paper)] border border-[var(--rule)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
                 />
+                {suggestion && (
+                  <p className="mt-1.5 text-xs text-[var(--accent)]">
+                    That email looks like it forgot its trainers. Did you mean{" "}
+                    <button
+                      type="button"
+                      onClick={() => setEmail(suggestion)}
+                      className="font-semibold underline cursor-pointer"
+                    >
+                      {suggestion}
+                    </button>
+                    ?
+                  </p>
+                )}
               </div>
 
               <div>
                 <label className="flex items-center justify-between text-xs font-medium text-[var(--ink)] mb-1.5">
-                  <span>Phone number</span>
+                  <span>Mobile (optional, for reward texts)</span>
                   <span className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
                     Optional
                   </span>
@@ -118,15 +165,22 @@ export default function CustomerJoinPage() {
                   className="mt-0.5 accent-[#D9432F]"
                 />
                 <span>
-                  Optional: Send me the occasional reward nudge when I haven&apos;t visited in a while. No spam, ever.
+                  Yes, send me offers and news from Amber Roast Coffee. You can unsubscribe any time.
                 </span>
               </label>
+
+              <p className="text-[11px] text-[var(--ink-muted)] leading-relaxed">
+                Your details are used to run this card. Amber Roast Coffee looks after them.{" "}
+                <Link href="/privacy" className="underline hover:text-[var(--ink)]">
+                  Read the privacy notice.
+                </Link>
+              </p>
 
               <button
                 type="submit"
                 className="w-full py-3.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)] text-sm font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                Create my Wallet Pass <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                Get my card <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </form>
           </motion.div>
@@ -136,9 +190,11 @@ export default function CustomerJoinPage() {
             animate={{ opacity: 1, scale: 1 }}
             className="space-y-5 text-center"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 border border-[var(--success)] text-[var(--success)] font-mono text-xs uppercase tracking-wider bg-[var(--surface)]">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 border border-[var(--success)] text-[var(--success)] font-mono text-xs bg-[var(--surface)]">
               <Check className="w-4 h-4" strokeWidth={2} />
-              Welcome, {name} · 1 bonus stamp added
+              {isReturning
+                ? `Welcome back, ${name}. Here's your card.`
+                : "You're in. Add your card to your wallet so it's always to hand."}
             </div>
 
             <WalletPassPreview
@@ -162,13 +218,6 @@ export default function CustomerJoinPage() {
                 <Smartphone className="w-3.5 h-3.5" strokeWidth={1.5} /> Add to Google Wallet
               </button>
             </div>
-
-            <p className="text-xs text-[var(--ink-muted)]">
-              Your new member record is now live in the{" "}
-              <Link href="/dashboard" className="text-[var(--accent)] underline">
-                Owner Dashboard
-              </Link>.
-            </p>
           </motion.div>
         )}
       </div>
