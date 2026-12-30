@@ -28,6 +28,7 @@ import {
   WalletPassPreview,
 } from "@/components/WalletPassPreview";
 import { loadState, saveState } from "@/lib/store";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { Business } from "@/lib/types";
 
 interface DesignTemplate {
@@ -210,19 +211,51 @@ export default function CreateCardWizardPage() {
     reader.readAsDataURL(file);
   };
 
-  const handleFinish = () => {
+  const handleFinish = async () => {
     const state = loadState();
     const finalCategory =
       placeType === "Something else" && customPlace.trim()
         ? customPlace.trim()
         : placeType;
     const cleanName = businessName.trim() || "My Local Shop";
-    const newId = `biz-${Date.now()}`;
+    const slug = `${cleanName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${String(
+      Date.now()
+    ).slice(-4)}`;
+    let newId = `biz-${Date.now()}`;
+
+    if (isSupabaseConfigured()) {
+      const supabase = createClient();
+      if (supabase) {
+        const { data } = await supabase
+          .from("businesses")
+          .insert({
+            name: cleanName,
+            slug,
+            category: finalCategory,
+            country,
+            design_id: selectedDesign.id,
+            brand_color: headerBg,
+            accent_color: accentColor,
+            card_bg: cardBg,
+            reward_title: rewardTitle,
+            stamps_required: selectedDesign.stampsRequired,
+            owner_name: `${firstName.trim()} ${lastName.trim()}`.trim(),
+            owner_email: email.trim(),
+            owner_mobile: mobile.trim(),
+            owner_role: role,
+            launch_timeline: timeline,
+            status: "pilot",
+          })
+          .select("id")
+          .maybeSingle();
+        if (data?.id) newId = data.id;
+      }
+    }
 
     const newBusiness: Business = {
       id: newId,
       name: cleanName,
-      slug: cleanName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      slug,
       category: finalCategory,
       brandColor: headerBg,
       accentColor,

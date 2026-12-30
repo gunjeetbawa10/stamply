@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  ArrowUpRight,
+  Check,
+  Copy,
   Gift,
   Plus,
   QrCode,
@@ -22,6 +25,7 @@ import { StamplyState } from "@/lib/types";
 export default function OwnerDashboardPage() {
   const [state, setState] = useState<StamplyState | null>(null);
   const [selectedBizId, setSelectedBizId] = useState<string>("biz-amber-roast");
+  const [copiedJoin, setCopiedJoin] = useState(false);
 
   useEffect(() => {
     const loaded = loadState();
@@ -248,8 +252,46 @@ export default function OwnerDashboardPage() {
             </div>
           </div>
 
-          {/* Right Column: Pass Preview */}
-          <div className="lg:col-span-4 space-y-4">
+          {/* Right Column: Pass Preview + Shareable Customer Join Link */}
+          <div className="lg:col-span-4 space-y-5">
+            <div className="bg-[var(--surface)] border-2 border-[var(--ink)] p-4 space-y-3 shadow-[5px_5px_0px_#DDD6C8]">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent)] font-semibold">
+                Live Customer QR Link
+              </p>
+              <p className="font-mono text-xs text-[var(--ink)] break-all bg-[var(--paper)] border border-[var(--rule)] px-2.5 py-2">
+                /join/{business.slug}
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(
+                      `${window.location.origin}/join/${business.slug}`
+                    );
+                    setCopiedJoin(true);
+                    setTimeout(() => setCopiedJoin(false), 1800);
+                  }}
+                  className="py-2 px-2.5 border border-[var(--ink)] bg-[var(--paper)] text-xs font-medium inline-flex items-center justify-center gap-1 cursor-pointer"
+                >
+                  {copiedJoin ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[var(--success)]" /> Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" /> Copy URL
+                    </>
+                  )}
+                </button>
+                <Link
+                  href={`/join/${business.slug}`}
+                  className="py-2 px-2.5 bg-[var(--ink)] text-[var(--chalk)] text-xs font-medium inline-flex items-center justify-center gap-1 hover:bg-[var(--accent)] transition-colors"
+                >
+                  Open Join <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)] text-center">
               Live wallet pass preview
             </p>
