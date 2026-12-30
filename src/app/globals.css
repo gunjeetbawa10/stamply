@@ -25,6 +25,8 @@ html {
 
 body {
   background-color: var(--paper);
+  background-image: radial-gradient(rgba(23, 24, 27, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
   color: var(--ink);
   font-family: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
   font-size: 17px;

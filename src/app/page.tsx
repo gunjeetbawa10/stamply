@@ -548,6 +548,99 @@ export default function HomePage() {
         </motion.div>
       </div>
 
+      {/* Printed Thermal Receipt Proof Section */}
+      <section className="border-b border-[var(--ink)] bg-[var(--paper)]">
+        <div className="max-w-7xl mx-auto px-6 py-24 grid lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-6 space-y-6">
+            <div className="inline-flex items-center gap-2 border border-[var(--ink)] bg-[var(--surface)] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] shadow-[3px_3px_0px_#17181B]">
+              <span className="w-2 h-2 rounded-full bg-[var(--success)]" />
+              Live weekly owner receipt
+            </div>
+            <h2 className="font-display text-4xl sm:text-6xl font-medium tracking-[-0.03em] leading-[1.02]">
+              Proof that reads like a <em className="italic font-normal">till</em> receipt.
+            </h2>
+            <p className="text-[18px] text-[var(--ink-muted)] max-w-[48ch] leading-relaxed">
+              Every Monday morning, owners get one plain-English summary. No fluff, no
+              14-tab analytics dungeon — just how many regulars came back and what it was
+              worth in pounds.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Link
+                href="/roi"
+                className="inline-flex items-center gap-2 px-5 py-3 bg-[var(--ink)] text-[var(--chalk)] text-sm font-medium hover:bg-[var(--accent)] transition-colors"
+              >
+                Calculate your shop&apos;s receipt <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-2 px-5 py-3 border border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)] text-sm font-medium hover:bg-[var(--paper)] transition-colors"
+              >
+                Open live dashboard
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 flex justify-center">
+            <motion.div
+              whileHover={{ y: -4, rotate: -1 }}
+              transition={{ duration: 0.2 }}
+              className="w-full max-w-[360px] bg-[var(--surface)] border-2 border-[var(--ink)] p-7 font-mono text-xs shadow-[12px_12px_0px_#17181B] relative"
+            >
+              <div className="absolute -top-5 -right-5 w-20 h-20 rounded-full border-2 border-[var(--accent)] bg-[var(--paper)] flex flex-col items-center justify-center text-[var(--accent)] rotate-12 font-mono text-[9px] uppercase font-bold leading-tight shadow-sm">
+                <span>VERIFIED</span>
+                <span className="text-[11px]">PR1</span>
+                <span>WEEKLY</span>
+              </div>
+
+              <div className="text-center border-b border-dashed border-[var(--ink)] pb-4 mb-4">
+                <p className="font-display text-2xl font-semibold text-[var(--ink)]">Stamply</p>
+                <p className="text-[10px] uppercase tracking-[0.18em] text-[var(--ink-muted)] mt-1">
+                  Amber Roast Coffee · Preston
+                </p>
+                <p className="text-[10px] text-[var(--ink-muted)] mt-0.5">
+                  WEEKLY SUMMARY · DEC 2026
+                </p>
+              </div>
+
+              <div className="space-y-2.5 text-[var(--ink)]">
+                <div className="flex justify-between">
+                  <span className="text-[var(--ink-muted)]">NEW WALLET PASSES</span>
+                  <span className="tabular-nums font-semibold">+29</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[var(--ink-muted)]">TOTAL STAMPS SCANNED</span>
+                  <span className="tabular-nums font-semibold">142</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[var(--ink-muted)]">LAPSED REGULARS BACK</span>
+                  <span className="tabular-nums font-semibold text-[var(--success)]">18</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[var(--ink-muted)]">REWARDS REDEEMED</span>
+                  <span className="tabular-nums">11</span>
+                </div>
+                <div className="border-t border-dashed border-[var(--ink)] my-3 pt-3 flex justify-between text-sm font-bold">
+                  <span>EST. NET RETURN</span>
+                  <span className="text-[var(--success)] tabular-nums">£214.00</span>
+                </div>
+                <div className="flex justify-between text-[11px] text-[var(--ink-muted)]">
+                  <span>SUBSCRIPTION</span>
+                  <span className="tabular-nums">−£24.00</span>
+                </div>
+                <div className="border-t-2 border-[var(--ink)] pt-3 flex justify-between text-base font-bold">
+                  <span>PROFIT</span>
+                  <span className="tabular-nums">+£190.00</span>
+                </div>
+              </div>
+
+              <p className="text-center text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)] mt-6">
+                *** Thank you for ditching cardboard ***
+              </p>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
       {/* 3-Column Comparison: Paper vs App vs Stamply */}
       <section id="compare" className="bg-[var(--surface)] border-b border-[var(--rule)]">
         <div className="max-w-7xl mx-auto px-6 py-24">
