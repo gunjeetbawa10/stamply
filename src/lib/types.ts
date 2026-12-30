@@ -8,6 +8,12 @@ export interface Business {
   brandColor: string;
   accentColor: string;
   logoEmoji: string;
+  logoUrl?: string;
+  photoUrl?: string;
+  country?: string;
+  designId?: string;
+  launchTimeline?: string;
+  ownerRole?: "owner" | "manager";
   rewardTitle: string;
   stampsRequired: number;
   activePasses: number;

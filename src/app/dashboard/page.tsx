@@ -254,6 +254,10 @@ export default function OwnerDashboardPage() {
               businessName={business.name}
               rewardTitle={business.rewardTitle}
               totalStamps={business.stampsRequired}
+              headerBg={business.brandColor}
+              accentColor={business.accentColor}
+              logoUrl={business.logoUrl}
+              photoUrl={business.photoUrl}
               interactive
             />
           </div>

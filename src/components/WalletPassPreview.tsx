@@ -15,6 +15,11 @@ interface WalletPassPreviewProps {
   businessName?: string;
   rewardTitle?: string;
   totalStamps?: number;
+  headerBg?: string;
+  accentColor?: string;
+  cardBg?: string;
+  logoUrl?: string;
+  photoUrl?: string;
   darkMode?: boolean;
   interactive?: boolean;
 }
@@ -23,6 +28,11 @@ export function WalletPassPreview({
   businessName = "Mill & Bean Coffee",
   rewardTitle = "One free coffee on the house",
   totalStamps = 8,
+  headerBg = "#17181B",
+  accentColor = "#D9432F",
+  cardBg = "#FBF8F2",
+  logoUrl,
+  photoUrl,
   darkMode = false,
   interactive = true,
 }: WalletPassPreviewProps) {
@@ -33,7 +43,6 @@ export function WalletPassPreview({
 
   const isRewardReady = stamps >= totalStamps;
 
-  // Pointer 3D tilt (TiltCard)
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
   const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [7, -7]), {
@@ -124,11 +133,12 @@ export function WalletPassPreview({
         onMouseLeave={handlePointerLeave}
         style={
           reduced
-            ? undefined
+            ? { backgroundColor: cardBg }
             : {
                 rotateX,
                 rotateY,
                 transformPerspective: 900,
+                backgroundColor: cardBg,
               }
         }
         animate={
@@ -137,11 +147,10 @@ export function WalletPassPreview({
             : { x: 0 }
         }
         transition={{ duration: 0.35 }}
-        className={`relative w-full border-2 border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)] shadow-[10px_10px_0px_#17181B] ${
+        className={`relative w-full border-2 border-[var(--ink)] text-[var(--ink)] shadow-[10px_10px_0px_#17181B] ${
           walletType === "apple" ? "rounded-2xl" : "rounded-lg"
         } overflow-hidden`}
       >
-        {/* Flat translucent sheen band (no gradient) */}
         {!reduced && (
           <motion.div
             aria-hidden="true"
@@ -150,39 +159,65 @@ export function WalletPassPreview({
           />
         )}
 
-        {/* Top dark ink band */}
-        <div className="bg-[var(--ink)] text-[var(--chalk)] px-5 py-4 flex items-start justify-between border-b border-[var(--ink)]">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.14em] text-zinc-400 font-mono">
-              {walletType === "apple" ? "Apple Wallet Pass" : "Google Wallet Pass"}
-            </p>
-            <h3 className="font-display text-xl font-medium tracking-tight mt-0.5 leading-snug">
-              {businessName}
-            </h3>
+        {/* Top Header Band */}
+        <div
+          style={{ backgroundColor: headerBg }}
+          className="text-[var(--chalk)] px-5 py-4 flex items-center justify-between gap-3 border-b border-[var(--ink)]"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            {logoUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={logoUrl}
+                alt={`${businessName} logo`}
+                className="w-10 h-10 object-cover rounded-md border border-white/25 bg-white shrink-0"
+              />
+            )}
+            <div className="min-w-0">
+              <p className="text-[10px] uppercase tracking-[0.14em] text-zinc-300/80 font-mono">
+                {walletType === "apple" ? "Apple Wallet Pass" : "Google Wallet Pass"}
+              </p>
+              <h3 className="font-display text-xl font-medium tracking-tight mt-0.5 leading-snug truncate">
+                {businessName || "Your Shop Name"}
+              </h3>
+            </div>
           </div>
-          <div className="text-right">
-            <p className="text-[10px] uppercase tracking-[0.14em] text-zinc-400 font-mono">
+          <div className="text-right shrink-0">
+            <p className="text-[10px] uppercase tracking-[0.14em] text-zinc-300/80 font-mono">
               Stamps
             </p>
             <p className="font-mono text-xl font-semibold tabular-nums text-[var(--chalk)]">
               {stamps}
-              <span className="text-zinc-500">/{totalStamps}</span>
+              <span className="opacity-60">/{totalStamps}</span>
             </p>
           </div>
         </div>
 
+        {/* Optional Cover Photo Strip */}
+        {photoUrl && (
+          <div className="w-full h-24 overflow-hidden border-b border-[var(--rule)] bg-[var(--paper)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photoUrl}
+              alt={`${businessName} cover`}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        )}
+
         {/* Stamp Grid */}
-        <div className="relative px-5 py-6 bg-[var(--surface)]">
+        <div className="relative px-5 py-5" style={{ backgroundColor: cardBg }}>
           <div className="grid grid-cols-4 gap-3">
             {Array.from({ length: totalStamps }).map((_, idx) => {
               const filled = idx < stamps;
               return (
                 <div
                   key={idx}
+                  style={{
+                    borderColor: filled ? accentColor : "var(--rule)",
+                  }}
                   className={`aspect-square rounded-full border flex items-center justify-center relative ${
-                    filled
-                      ? "border-[var(--accent)] bg-[var(--paper)]"
-                      : "border-[var(--rule)] bg-transparent"
+                    filled ? "bg-[var(--paper)]" : "bg-transparent"
                   }`}
                 >
                   <AnimatePresence mode="wait">
@@ -201,7 +236,8 @@ export function WalletPassPreview({
                           stiffness: 420,
                           damping: 18,
                         }}
-                        className="w-full h-full rounded-full border-2 border-[var(--accent)] flex items-center justify-center text-[var(--accent)]"
+                        style={{ borderColor: accentColor, color: accentColor }}
+                        className="w-full h-full rounded-full border-2 flex items-center justify-center"
                       >
                         <Coffee className="w-5 h-5" strokeWidth={1.5} />
                       </motion.div>
@@ -216,7 +252,6 @@ export function WalletPassPreview({
             })}
           </div>
 
-          {/* Easter egg slamming stamp overlay when full */}
           <AnimatePresence>
             {isRewardReady && (
               <motion.div
@@ -230,8 +265,11 @@ export function WalletPassPreview({
                 transition={{ type: "spring", stiffness: 440, damping: 20 }}
                 className="pointer-events-none absolute inset-0 flex items-center justify-center z-10"
               >
-                <div className="px-4 py-2 border-4 border-[var(--accent)] bg-[var(--paper)]/95 text-[var(--accent)] font-mono text-xs font-extrabold uppercase tracking-[0.16em] shadow-sm">
-                  Free coffee unlocked
+                <div
+                  style={{ borderColor: accentColor, color: accentColor }}
+                  className="px-4 py-2 border-4 bg-[var(--paper)]/95 font-mono text-xs font-extrabold uppercase tracking-[0.16em] shadow-sm"
+                >
+                  Reward unlocked
                 </div>
               </motion.div>
             )}
@@ -239,7 +277,7 @@ export function WalletPassPreview({
 
           <div
             aria-live="polite"
-            className="mt-6 pt-4 border-t border-[var(--rule)] flex items-center justify-between gap-3"
+            className="mt-5 pt-4 border-t border-[var(--rule)] flex items-center justify-between gap-3"
           >
             <div>
               <p className="text-[10px] uppercase tracking-[0.12em] text-[var(--ink-muted)] font-mono">
@@ -284,11 +322,12 @@ export function WalletPassPreview({
             transition={{ duration: 0.12 }}
             onClick={handleStamp}
             disabled={isRewardReady}
-            className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)] text-sm font-medium transition-colors disabled:opacity-50 cursor-pointer"
+            style={{ backgroundColor: accentColor }}
+            className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 text-[var(--chalk)] text-sm font-medium transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
           >
             {isRewardReady ? (
               <>
-                <Check className="w-4 h-4" strokeWidth={2} /> Free coffee unlocked
+                <Check className="w-4 h-4" strokeWidth={2} /> Reward unlocked
               </>
             ) : (
               <>

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Lock, Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { ScrollPerforationBar } from "@/components/MotionPrimitives";
 
 const navLinks = [
@@ -75,11 +75,10 @@ export function SiteHeader() {
               Log in
             </Link>
             <Link
-              href="/register"
+              href="/create"
               className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)] text-xs sm:text-sm font-medium transition-colors"
             >
-              <Lock className="w-3.5 h-3.5" strokeWidth={1.5} />
-              <span>Start free</span>
+              <span>Create card</span>
             </Link>
             <button
               type="button"
@@ -153,11 +152,11 @@ export function SiteHeader() {
 
                 <div className="pt-3 flex flex-col gap-2">
                   <Link
-                    href="/register"
+                    href="/create"
                     onClick={() => setMobileMenuOpen(false)}
                     className="w-full py-3 bg-[var(--accent)] text-[var(--chalk)] text-sm font-medium text-center"
                   >
-                    Start free — no card needed
+                    Create your loyalty card in one minute
                   </Link>
                   <Link
                     href="/login"

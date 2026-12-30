@@ -159,16 +159,16 @@ export default function HomePage() {
           {mobileStage === 3 && <WalletPassPreview />}
         </div>
 
-        <div className="grid grid-cols-2 gap-3 pt-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
           <Link
-            href="/register"
-            className="py-3 px-3 bg-[var(--accent)] text-[var(--chalk)] text-sm font-medium text-center"
+            href="/create"
+            className="py-3 px-4 bg-[var(--accent)] text-[var(--chalk)] text-sm font-medium text-center"
           >
-            Start free
+            Create your loyalty card in one minute
           </Link>
           <Link
             href="/join"
-            className="py-3 px-3 border-2 border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)] text-sm font-medium text-center"
+            className="py-3 px-4 border-2 border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)] text-sm font-medium text-center"
           >
             Try /join demo
           </Link>
@@ -201,10 +201,10 @@ export default function HomePage() {
                 </p>
                 <div className="mt-7 flex flex-wrap items-center gap-3.5">
                   <Link
-                    href="/register"
+                    href="/create"
                     className="inline-flex items-center gap-2 px-6 py-3.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)] text-sm font-medium transition-colors"
                   >
-                    Start free, no card needed <ArrowRight className="w-4 h-4" />
+                    Create your loyalty card in one minute <ArrowRight className="w-4 h-4" />
                   </Link>
                   <Link
                     href="/pricing"
@@ -260,10 +260,10 @@ export default function HomePage() {
                 </p>
                 <div className="mt-7 flex flex-wrap gap-3">
                   <Link
-                    href="/register"
+                    href="/create"
                     className="inline-flex items-center gap-2 px-6 py-3.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)] text-sm font-medium transition-colors"
                   >
-                    Start 30-day free trial <ArrowRight className="w-4 h-4" />
+                    Create your loyalty card in one minute <ArrowRight className="w-4 h-4" />
                   </Link>
                   <Link
                     href="/dashboard"
@@ -692,10 +692,10 @@ export default function HomePage() {
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3.5">
               <Link
-                href="/register"
+                href="/create"
                 className="inline-flex items-center gap-2 px-6 py-3.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)] text-sm font-medium transition-colors"
               >
-                Start free now <ArrowRight className="w-4 h-4" />
+                Create your loyalty card in one minute <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/pricing"

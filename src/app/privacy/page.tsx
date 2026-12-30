@@ -47,12 +47,7 @@ const sections = [
   {
     num: "09",
     title: "72-Hour Data Breach Notification Commitment",
-    body: "In the unlikely event of a personal data breach affecting merchant or customer records, we will notify affected Data Controllers without undue delay and assist with statutory ICO reporting within the 72-hour UK GDPR window.",
-  },
-  {
-    num: "10",
-    title: "Right to Complain to the ICO",
-    body: "If you believe we have mishandled your personal data and we fail to resolve your concern directly via privacy@stamply.co.uk, you have the absolute right to lodge a complaint with the UK Information Commissioner's Office (ICO) at ico.org.uk or by calling 0303 123 1113.",
+    body: "In the unlikely event of a personal data breach affecting merchant or customer records, we will notify affected Data Controllers without undue delay and assist with statutory reporting within the 72-hour UK GDPR window.",
   },
 ];
 
