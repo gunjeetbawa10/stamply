@@ -81,6 +81,18 @@ function CrispQrPoster() {
       >
         Try the real join page <ArrowUpRight className="w-3.5 h-3.5" />
       </Link>
+      {/* Mobile Sticky Bottom Quick Bar */}
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--surface)] border-t border-[var(--ink)] grid grid-cols-3 text-xs font-medium">
+        <Link href="/join" className="py-3.5 text-center border-r border-[var(--rule)] text-[var(--ink)]">
+          Try Join
+        </Link>
+        <Link href="/scanner" className="py-3.5 text-center border-r border-[var(--rule)] text-[var(--accent)] font-semibold">
+          Scanner
+        </Link>
+        <Link href="/register" className="py-3.5 text-center bg-[var(--ink)] text-[var(--chalk)]">
+          Invite
+        </Link>
+      </nav>
     </div>
   );
 }
@@ -156,6 +168,7 @@ const faqs = [
 export default function HomePage() {
   const [annual, setAnnual] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileStage, setMobileStage] = useState<1 | 2 | 3>(3);
   const heroRef = useRef<HTMLDivElement | null>(null);
 
   const { scrollYProgress } = useScroll({
@@ -177,7 +190,7 @@ export default function HomePage() {
   const beat3Scale = useTransform(scrollYProgress, [0.62, 0.78], [0.92, 1]);
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] overflow-x-hidden pb-16 lg:pb-0">
       {/* Header */}
       <header className="sticky top-0 z-50 bg-[var(--paper)]/95 backdrop-blur-sm border-b border-[var(--rule)]">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
@@ -260,8 +273,100 @@ export default function HomePage() {
         )}
       </header>
 
-      {/* Scroll-Driven Morphing Hero */}
-      <section ref={heroRef} className="relative h-[260vh]">
+      {/* Mobile Hero (Clean stacked flow, zero clipping, interactive 3-stage switcher) */}
+      <section className="lg:hidden px-5 pt-8 pb-12 space-y-6">
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] mb-3">
+            Apple &amp; Google Wallet · Zero apps
+          </p>
+          <h1 className="font-display text-4xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.03]">
+            Another <em className="italic font-normal">coffee</em> card lost in the wash.
+          </h1>
+          <p className="mt-3 text-base text-[var(--ink-muted)] leading-relaxed">
+            Replace soggy cardboard with a loyalty pass that lives inside your customer&apos;s
+            Wallet. Tap below to see the transformation.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-3 border border-[var(--ink)] bg-[var(--surface)] text-[11px] font-mono uppercase">
+          <button
+            type="button"
+            onClick={() => setMobileStage(1)}
+            className={`py-2.5 text-center transition-colors ${
+              mobileStage === 1 ? "bg-[var(--ink)] text-[var(--chalk)]" : "text-[var(--ink-muted)]"
+            }`}
+          >
+            01 Paper
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileStage(2)}
+            className={`py-2.5 text-center border-x border-[var(--ink)] transition-colors ${
+              mobileStage === 2 ? "bg-[var(--ink)] text-[var(--chalk)]" : "text-[var(--ink-muted)]"
+            }`}
+          >
+            02 QR Scan
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileStage(3)}
+            className={`py-2.5 text-center transition-colors ${
+              mobileStage === 3 ? "bg-[var(--accent)] text-[var(--chalk)]" : "text-[var(--ink-muted)]"
+            }`}
+          >
+            03 Wallet
+          </button>
+        </div>
+
+        <div className="flex justify-center pt-1">
+          {mobileStage === 1 && (
+            <div className="w-full max-w-[330px] bg-[var(--surface)] border-2 border-dashed border-[var(--ink)] p-6 text-center shadow-[6px_6px_0px_#DDD6C8]">
+              <Coffee className="w-12 h-12 mx-auto text-[var(--ink)] mb-3" strokeWidth={1.25} />
+              <p className="font-display text-2xl font-medium">Mystery Café Card #14</p>
+              <p className="font-mono text-xs text-[var(--ink-muted)] mt-1">
+                Buy 9, get 1 free (if you ever remember it)
+              </p>
+              <div className="grid grid-cols-5 gap-2 mt-5">
+                {Array.from({ length: 10 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className={`aspect-square border border-[var(--rule)] flex items-center justify-center ${
+                      i === 0 ? "text-[var(--accent)]" : ""
+                    }`}
+                  >
+                    {i === 0 ? <Stamp className="w-4 h-4" strokeWidth={1.5} /> : ""}
+                  </div>
+                ))}
+              </div>
+              <p className="mt-4 font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">
+                Status: Currently in jeans pocket
+              </p>
+            </div>
+          )}
+
+          {mobileStage === 2 && <CrispQrPoster />}
+
+          {mobileStage === 3 && <WalletPassPreview />}
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 pt-2">
+          <Link
+            href="/join"
+            className="py-3 px-3 bg-[var(--accent)] text-[var(--chalk)] text-sm font-medium text-center"
+          >
+            Try /join demo
+          </Link>
+          <Link
+            href="/dashboard"
+            className="py-3 px-3 border border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)] text-sm font-medium text-center"
+          >
+            Dashboard
+          </Link>
+        </div>
+      </section>
+
+      {/* Desktop Scroll-Driven Morphing Hero */}
+      <section ref={heroRef} className="hidden lg:block relative h-[260vh]">
         <div className="sticky top-16 h-[calc(100vh-4rem)] flex items-center overflow-hidden">
           <div className="max-w-7xl mx-auto px-5 sm:px-6 w-full grid lg:grid-cols-12 gap-6 lg:gap-12 items-center">
             <div className="lg:col-span-6 relative min-h-[210px] sm:min-h-[280px] lg:min-h-[360px]">
@@ -661,6 +766,18 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+      {/* Mobile Sticky Bottom Quick Bar */}
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--surface)] border-t border-[var(--ink)] grid grid-cols-3 text-xs font-medium">
+        <Link href="/join" className="py-3.5 text-center border-r border-[var(--rule)] text-[var(--ink)]">
+          Try Join
+        </Link>
+        <Link href="/scanner" className="py-3.5 text-center border-r border-[var(--rule)] text-[var(--accent)] font-semibold">
+          Scanner
+        </Link>
+        <Link href="/register" className="py-3.5 text-center bg-[var(--ink)] text-[var(--chalk)]">
+          Invite
+        </Link>
+      </nav>
     </div>
   );
 }
