@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { WalletPassPreview } from "@/components/WalletPassPreview";
 import { RoiCalculator } from "@/components/RoiCalculator";
+import { PRICING_PLANS } from "@/lib/pricing";
 
 function CrispQrPoster() {
   return (
@@ -106,45 +107,7 @@ const sectors = [
   { name: "Gyms", icon: Dumbbell, joke: "Give them a better reason to show up than pure guilt." },
 ];
 
-const plans = [
-  {
-    name: "Single Shop",
-    monthly: 29,
-    annual: 24,
-    desc: "Less than two flat whites a week. Actually pays you back.",
-    features: [
-      "Apple Wallet & Google Wallet passes",
-      "Unlimited members & stamps",
-      "2-second browser staff scanner",
-      "Weekly ROI report in pounds",
-    ],
-  },
-  {
-    name: "Growing Shop",
-    monthly: 49,
-    annual: 39,
-    desc: "For busy counters that want lapsed regulars nudged back.",
-    highlight: true,
-    features: [
-      "Everything in Single Shop",
-      "Lapsed-regular alerts (21 days)",
-      "Geofenced lock-screen reminders",
-      "CSV / JSON data export (UK GDPR)",
-    ],
-  },
-  {
-    name: "Multi-Site",
-    monthly: 89,
-    annual: 72,
-    desc: "Up to five shops sharing one balance. Very grown up.",
-    features: [
-      "Everything in Growing Shop",
-      "Up to 5 locations included",
-      "Staff PIN roles & audit log",
-      "Priority UK support",
-    ],
-  },
-];
+const plans = PRICING_PLANS;
 
 const faqs = [
   {
@@ -768,53 +731,60 @@ export default function HomePage() {
                   annual ? "bg-[var(--ink)] text-[var(--chalk)]" : "text-[var(--ink-muted)]"
                 }`}
               >
-                Annual (save 18%)
+                Annual (two months on us)
               </button>
             </div>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {plans.map((plan) => (
               <div
-                key={plan.name}
-                className={`p-8 border flex flex-col justify-between bg-[var(--paper)] ${
+                key={plan.id}
+                className={`p-6 border flex flex-col justify-between bg-[var(--paper)] ${
                   plan.highlight ? "border-[var(--ink)] border-2 shadow-[6px_6px_0px_#17181B]" : "border-[var(--rule)]"
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-start justify-between gap-2 min-h-[28px]">
                     <h3 className="font-display text-2xl font-medium">{plan.name}</h3>
-                    {plan.highlight && (
-                      <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 bg-[var(--ink)] text-[var(--chalk)]">
-                        Popular
+                    {plan.badge && (
+                      <span className="font-mono text-[9px] uppercase tracking-wider px-2 py-0.5 bg-[var(--accent)] text-[var(--chalk)] shrink-0">
+                        {plan.badge}
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-[var(--ink-muted)] mt-2">{plan.desc}</p>
-                  <div className="mt-6 pb-6 border-b border-[var(--rule)] flex items-baseline gap-1">
-                    <span className="font-mono text-4xl font-semibold tabular-nums">
-                      £{annual ? plan.annual : plan.monthly}
-                    </span>
-                    <span className="text-sm text-[var(--ink-muted)]">/month</span>
+                  <p className="text-xs text-[var(--ink-muted)] mt-2 min-h-[36px]">{plan.tagline}</p>
+                  <div className="mt-5 pb-5 border-b border-[var(--rule)]">
+                    <div className="flex items-baseline gap-1">
+                      <span className="font-mono text-4xl font-semibold tabular-nums">
+                        £{annual && plan.monthly > 0 ? Math.round(plan.annual / 12) : plan.monthly}
+                      </span>
+                      <span className="text-xs text-[var(--ink-muted)]">/month</span>
+                    </div>
+                    {plan.annual > 0 && annual && (
+                      <p className="font-mono text-[11px] text-[var(--success)] mt-1">
+                        Billed £{plan.annual}/year
+                      </p>
+                    )}
                   </div>
-                  <ul className="mt-6 space-y-3 text-sm">
-                    {plan.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2.5">
-                        <Check className="w-4 h-4 text-[var(--success)] shrink-0 mt-0.5" strokeWidth={2} />
+                  <ul className="mt-5 space-y-2.5 text-xs">
+                    {plan.features.slice(0, 5).map((f) => (
+                      <li key={f} className="flex items-start gap-2">
+                        <Check className="w-3.5 h-3.5 text-[var(--success)] shrink-0 mt-0.5" strokeWidth={2} />
                         <span>{f}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
                 <Link
-                  href="/register"
-                  className={`mt-8 w-full inline-flex items-center justify-center py-3 text-sm font-medium transition-colors ${
+                  href="/pricing"
+                  className={`mt-6 w-full inline-flex items-center justify-center py-2.5 text-sm font-medium transition-colors ${
                     plan.highlight
                       ? "bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)]"
                       : "border border-[var(--ink)] text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--chalk)]"
                   }`}
                 >
-                  Start 30-day free trial
+                  {plan.cta}
                 </Link>
               </div>
             ))}
