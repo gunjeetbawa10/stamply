@@ -8,6 +8,7 @@ import {
   useScroll,
   useSpring,
 } from "framer-motion";
+import { useCurrency } from "@/lib/currency";
 
 /**
  * Dashed postal-red perforation progress line along the top of the viewport.
@@ -124,6 +125,7 @@ export function PrintReceipt() {
   const ref = useRef<HTMLDivElement | null>(null);
   const inView = useInView(ref, { once: true, amount: 0.3 });
   const reduced = useReducedMotion();
+  const { currency, config, formatAmount } = useCurrency();
 
   const rows = [
     { label: "NEW WALLET PASSES", value: "+29", accent: false },
@@ -189,7 +191,7 @@ export function PrintReceipt() {
             Amber Roast Coffee · Fishergate
           </p>
           <p className="text-[10px] text-[var(--ink-muted)] mt-0.5">
-            EXAMPLE OWNER SUMMARY · GBP (£)
+            EXAMPLE OWNER SUMMARY · {currency} ({config.symbol})
           </p>
         </div>
 
@@ -221,15 +223,15 @@ export function PrintReceipt() {
           >
             <div className="flex justify-between text-sm font-bold">
               <span>EST. NET RETURN</span>
-              <span className="text-[var(--success)] tabular-nums">£214.00</span>
+              <span className="text-[var(--success)] tabular-nums">{formatAmount(214, 2)}</span>
             </div>
             <div className="flex justify-between text-[11px] text-[var(--ink-muted)]">
               <span>GROWTH PLAN</span>
-              <span className="tabular-nums">−£29.00</span>
+              <span className="tabular-nums">−{formatAmount(29, 2)}</span>
             </div>
             <div className="border-t-2 border-[var(--ink)] pt-3 flex justify-between text-base font-bold">
               <span>NET AHEAD</span>
-              <span className="tabular-nums">+£185.00</span>
+              <span className="tabular-nums">+{formatAmount(185, 2)}</span>
             </div>
           </motion.div>
         </div>

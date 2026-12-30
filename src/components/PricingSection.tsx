@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Check, Stamp } from "lucide-react";
 import { COMPARISON_ROWS, PRICING_FAQS, PRICING_PLANS } from "@/lib/pricing";
+import { CURRENCIES, CurrencyCode, useCurrency } from "@/lib/currency";
 
 interface PricingSectionProps {
   compact?: boolean;
@@ -14,6 +15,7 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
   const [annual, setAnnual] = useState(true);
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
   const [checkoutNotice, setCheckoutNotice] = useState<string | null>(null);
+  const { currency, config, setCurrency, formatWhole } = useCurrency();
 
   const handleCheckout = async (planId: "free" | "starter" | "growth" | "pro", founderOffer = false) => {
     if (planId === "free") {
@@ -30,6 +32,7 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
           plan: planId,
           billingCycle: annual ? "annual" : "monthly",
           founderOffer,
+          billingCurrency: currency,
         }),
       });
       const data = await res.json();
@@ -60,7 +63,7 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
         <div className="max-w-2xl">
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)] mb-3">
-            Honest GBP pricing
+            Honest {currency} pricing ({config.name})
           </p>
           <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.03em] leading-[1.02]">
             Pricing that doesn&apos;t need a <em className="italic font-normal">meeting.</em>
@@ -71,7 +74,25 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
           </p>
         </div>
 
-        <div className="flex flex-col items-start lg:items-end gap-2 shrink-0">
+        <div className="flex flex-col items-start lg:items-end gap-2.5 shrink-0">
+          {/* Currency pill switcher right on Pricing */}
+          <div className="inline-flex border border-[var(--rule)] bg-[var(--surface)] p-0.5">
+            {(Object.keys(CURRENCIES) as CurrencyCode[]).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setCurrency(code)}
+                className={`px-2.5 py-1 font-mono text-[10px] uppercase cursor-pointer transition-colors ${
+                  currency === code
+                    ? "bg-[var(--ink)] text-[var(--chalk)] font-semibold"
+                    : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                }`}
+              >
+                {CURRENCIES[code].shortLabel}
+              </button>
+            ))}
+          </div>
+
           <div className="inline-flex border-2 border-[var(--ink)] bg-[var(--surface)] p-1">
             <button
               type="button"
@@ -118,7 +139,7 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
               Preston Founder Offer · First 25 shops only
             </p>
             <p className="text-sm sm:text-base font-medium mt-0.5">
-              Lock in the <strong className="text-white">Growth plan at £19/month for 12 months</strong> (normally £29/mo) in return for an honest testimonial and counter photo.
+              Lock in the <strong className="text-white">Growth plan at {formatWhole(19)}/month for 12 months</strong> (normally {formatWhole(29)}/mo) in return for an honest testimonial and counter photo.
             </p>
           </div>
         </div>
@@ -139,16 +160,13 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
         </div>
       )}
 
-      {/* 4 Plan Cards (Identical on Home and /pricing) */}
+      {/* 4 Plan Cards (Multi-Currency) */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-7">
         {PRICING_PLANS.map((plan) => {
-          const shownPrice =
-            annual && plan.monthly > 0
-              ? Number((plan.annual / 12).toFixed(2))
-              : plan.monthly;
-          const formattedPrice = Number.isInteger(shownPrice)
-            ? shownPrice.toString()
-            : shownPrice.toFixed(2);
+          const monthlyGbpEquiv =
+            annual && plan.monthly > 0 ? plan.annual / 12 : plan.monthly;
+          const displayMonthly =
+            plan.monthly === 0 ? `${config.symbol}0` : formatWhole(monthlyGbpEquiv);
 
           return (
             <div
@@ -175,34 +193,34 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
                 <div className="mt-5 pb-5 border-b border-[var(--rule)]">
                   <div className="flex items-baseline gap-1">
                     <motion.span
-                      key={`${plan.id}-${annual}`}
+                      key={`${plan.id}-${annual}-${currency}`}
                       initial={{ y: -6, opacity: 0 }}
                       animate={{ y: 0, opacity: 1 }}
                       transition={{ duration: 0.2 }}
                       className="font-mono text-4xl font-semibold tabular-nums"
                     >
-                      £{formattedPrice}
+                      {displayMonthly}
                     </motion.span>
                     <span className="text-xs text-[var(--ink-muted)]">/month</span>
                   </div>
                   {plan.annual > 0 && annual ? (
                     <p className="font-mono text-[11px] text-[var(--success)] mt-1">
-                      Billed £{plan.annual}/year
+                      Billed {formatWhole(plan.annual)}/year
                     </p>
                   ) : plan.monthly === 0 ? (
                     <p className="font-mono text-[11px] text-[var(--ink-muted)] mt-1">
-                      £0 forever · No card
+                      {config.symbol}0 forever · No card
                     </p>
                   ) : (
                     <p className="font-mono text-[11px] text-[var(--ink-muted)] mt-1">
-                      Or £{plan.annual}/yr (2 months free)
+                      Or {formatWhole(plan.annual)}/yr (2 months free)
                     </p>
                   )}
                 </div>
 
                 {plan.founderNote && (
                   <p className="mt-4 px-2.5 py-2 bg-[var(--paper)] border border-[var(--accent)] text-[11px] font-medium text-[var(--accent)]">
-                    {plan.founderNote}
+                    First 25 shops: {formatWhole(19)}/month locked for 12 months.
                   </p>
                 )}
 
@@ -246,10 +264,10 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
       {/* Add-ons & Trust Strip */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 border border-[var(--ink)] bg-[var(--surface)] divide-y sm:divide-y-0 sm:divide-x divide-[var(--rule)] text-xs font-medium mb-6">
         {[
-          "£0 setup fee",
+          `${config.symbol}0 setup fee`,
           "0% commission on customer sales",
           "Cancel any time · export every row",
-          "£0 per-customer fees, ever",
+          `${config.symbol}0 per-customer fees, ever`,
         ].map((item) => (
           <div key={item} className="p-4 text-center text-[var(--ink)]">
             {item}
@@ -258,7 +276,7 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
       </div>
 
       <p className="font-mono text-xs text-[var(--ink-muted)]">
-        Extra locations: £9/month on Starter &amp; Growth, £7/month on Pro. Extra messages: cost + 20%, shown clearly before you send.
+        Extra locations: {formatWhole(9)}/month on Starter &amp; Growth, {formatWhole(7)}/month on Pro. Extra messages: cost + 20%, shown clearly before you send.
       </p>
 
       {compact ? (
@@ -278,10 +296,10 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
               <thead className="border-b-2 border-[var(--ink)] font-mono text-xs uppercase tracking-wider bg-[var(--paper)]">
                 <tr>
                   <th className="px-5 py-4">Feature</th>
-                  <th className="px-5 py-4">Free (£0)</th>
-                  <th className="px-5 py-4">Starter (£15)</th>
-                  <th className="px-5 py-4 text-[var(--accent)]">Growth (£29)</th>
-                  <th className="px-5 py-4">Pro (£59)</th>
+                  <th className="px-5 py-4">Free ({config.symbol}0)</th>
+                  <th className="px-5 py-4">Starter ({formatWhole(15)})</th>
+                  <th className="px-5 py-4 text-[var(--accent)]">Growth ({formatWhole(29)})</th>
+                  <th className="px-5 py-4">Pro ({formatWhole(59)})</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--rule)]">

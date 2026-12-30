@@ -4,8 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, Globe, Menu, X } from "lucide-react";
 import { ScrollPerforationBar } from "@/components/MotionPrimitives";
+import { CURRENCIES, CurrencyCode, useCurrency } from "@/lib/currency";
 
 const navLinks = [
   { href: "/features", label: "Features" },
@@ -20,6 +21,7 @@ const navLinks = [
 export function SiteHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  const { currency, setCurrency } = useCurrency();
 
   return (
     <>
@@ -62,6 +64,23 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            {/* Multi-Currency Switcher (GBP / USD / EUR / CAD) */}
+            <label className="inline-flex items-center gap-1 border border-[var(--rule)] hover:border-[var(--ink)] bg-[var(--surface)] px-2 py-1.5 font-mono text-[11px] text-[var(--ink)]">
+              <Globe className="w-3.5 h-3.5 text-[var(--accent)] hidden sm:inline" strokeWidth={1.5} />
+              <select
+                aria-label="Select currency"
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
+                className="bg-transparent focus:outline-none cursor-pointer font-mono text-[11px] font-medium"
+              >
+                {(Object.keys(CURRENCIES) as CurrencyCode[]).map((code) => (
+                  <option key={code} value={code}>
+                    {CURRENCIES[code].shortLabel}
+                  </option>
+                ))}
+              </select>
+            </label>
+
             <Link
               href="/join"
               className="hidden xl:inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider px-2.5 py-1.5 border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink)] transition-colors"

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { CurrencyProvider } from "@/lib/currency";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -37,7 +38,7 @@ export default function RootLayout({
       <body
         className={`${fraunces.variable} ${instrumentSans.variable} ${jetbrainsMono.variable} antialiased bg-[var(--paper)] text-[var(--ink)]`}
       >
-        {children}
+        <CurrencyProvider>{children}</CurrencyProvider>
       </body>
     </html>
   );

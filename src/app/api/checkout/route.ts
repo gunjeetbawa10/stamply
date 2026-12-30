@@ -10,6 +10,7 @@ import { PlanTier } from "@/lib/types";
 interface CheckoutRequestBody {
   plan: PlanTier;
   billingCycle?: BillingCycle;
+  billingCurrency?: "GBP" | "USD" | "EUR" | "CAD";
   founderOffer?: boolean;
   businessId?: string;
   businessSlug?: string;
@@ -66,12 +67,20 @@ export async function POST(request: NextRequest) {
       body.businessId ? `&biz=${encodeURIComponent(body.businessId)}` : ""
     }`;
 
+    const allowedCurrencies = ["GBP", "USD", "EUR", "CAD"] as const;
+    const billingCurrency =
+      body.billingCurrency && allowedCurrencies.includes(body.billingCurrency)
+        ? body.billingCurrency
+        : "GBP";
+
     const dodoPayload: Record<string, unknown> = {
       product_cart: [{ product_id: productId, quantity: 1 }],
+      billing_currency: billingCurrency,
       return_url: returnUrl,
       metadata: {
         plan,
         billing_cycle: billingCycle,
+        billing_currency: billingCurrency,
         founder_offer: String(Boolean(body.founderOffer)),
         business_id: body.businessId || "",
         business_slug: body.businessSlug || "",

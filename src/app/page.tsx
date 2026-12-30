@@ -39,6 +39,7 @@ import {
   ScrollSpinSeal,
   ScrollStampJourney,
 } from "@/components/ScrollMotionGraphics";
+import { useCurrency } from "@/lib/currency";
 
 const sectors = [
   {
@@ -83,6 +84,7 @@ export default function HomePage() {
   const [mobileStage, setMobileStage] = useState<1 | 2 | 3>(3);
   const heroRef = useRef<HTMLDivElement | null>(null);
   const reduced = useReducedMotion();
+  const { config } = useCurrency();
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -335,7 +337,7 @@ export default function HomePage() {
           </div>
           <div>
             <p className="font-mono text-3xl sm:text-5xl font-semibold">
-              <RollNumber value={0} prefix="£" />
+              <RollNumber value={0} prefix={config.symbol} />
             </p>
             <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-400 mt-1.5">
               Per-customer fees, ever

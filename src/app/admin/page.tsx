@@ -26,6 +26,7 @@ import { generateInviteCode, loadState, saveState } from "@/lib/store";
 import { hydrateStateFromSupabase } from "@/lib/supabase/sync";
 import { SiteFooter } from "@/components/SiteFooter";
 import { getBusinessEntitlements, PLAN_LIMITS } from "@/lib/entitlements";
+import { CURRENCIES, CurrencyCode, useCurrency } from "@/lib/currency";
 import {
   Business,
   FeatureOverrides,
@@ -75,6 +76,7 @@ interface AdminMetrics {
 }
 
 export default function SuperAdminPage() {
+  const { currency, setCurrency, formatAmount, formatWhole } = useCurrency();
   const [state, setState] = useState<StamplyState | null>(null);
   const [tab, setTab] = useState<"businesses" | "onboarding" | "revenue" | "invites">("businesses");
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -187,6 +189,7 @@ export default function SuperAdminPage() {
         body: JSON.stringify({
           plan: payLinkPlan,
           billingCycle: payLinkCycle,
+          billingCurrency: currency,
           founderOffer: payLinkFounder && payLinkPlan === "growth",
           businessId: biz.id,
           businessSlug: biz.slug,
@@ -343,6 +346,18 @@ export default function SuperAdminPage() {
           </div>
 
           <div className="flex items-center gap-2.5 text-xs font-medium">
+            <select
+              aria-label="Currency"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
+              className="bg-[var(--surface)] border border-[var(--rule)] px-2.5 py-2 font-mono text-[11px] cursor-pointer"
+            >
+              {(Object.keys(CURRENCIES) as CurrencyCode[]).map((code) => (
+                <option key={code} value={code}>
+                  {CURRENCIES[code].shortLabel}
+                </option>
+              ))}
+            </select>
             <button
               type="button"
               onClick={fetchMetrics}
@@ -394,7 +409,7 @@ export default function SuperAdminPage() {
               <PoundSterling className="w-4 h-4 text-[var(--success)]" strokeWidth={1.75} />
             </div>
             <p className="font-mono text-3xl font-semibold tabular-nums text-[var(--success)]">
-              £{(metrics?.totalRevenueGbp ?? 0).toLocaleString("en-GB", { minimumFractionDigits: 2 })}
+              {formatAmount(metrics?.totalRevenueGbp ?? 0, 2)}
             </p>
             <p className="font-mono text-[10px] text-[var(--ink-muted)] mt-1">
               {metrics?.newPayments7d ?? 0} paid transactions in last 7d
@@ -409,7 +424,7 @@ export default function SuperAdminPage() {
               <TrendingUp className="w-4 h-4 text-[var(--accent)]" strokeWidth={1.75} />
             </div>
             <p className="font-mono text-3xl font-semibold tabular-nums text-[var(--ink)]">
-              £{liveMrr.toLocaleString("en-GB")}
+              {formatWhole(liveMrr)}
               <span className="text-xs font-normal text-[var(--ink-muted)]">/mo</span>
             </p>
             <p className="font-mono text-[10px] text-[var(--ink-muted)] mt-1">
@@ -488,9 +503,9 @@ export default function SuperAdminPage() {
                   onChange={(e) => setPayLinkPlan(e.target.value as "starter" | "growth" | "pro")}
                   className="w-full px-3 py-2 bg-[#1D1F24] border border-white/20 text-sm text-white"
                 >
-                  <option value="starter">Starter (£15/mo)</option>
-                  <option value="growth">Growth (£29/mo)</option>
-                  <option value="pro">Pro (£59/mo)</option>
+                  <option value="starter">Starter ({formatWhole(15)}/mo)</option>
+                  <option value="growth">Growth ({formatWhole(29)}/mo)</option>
+                  <option value="pro">Pro ({formatWhole(59)}/mo)</option>
                 </select>
               </div>
 
@@ -964,7 +979,7 @@ export default function SuperAdminPage() {
                 Live Dodo Payments Ledger ({metrics?.source === "dodo_live" ? "Live Mode" : "Demo"})
               </h2>
               <span className="font-mono text-xs text-[var(--success)] font-semibold">
-                Total Earned: £{(metrics?.totalRevenueGbp ?? 0).toFixed(2)}
+                Total Earned: {formatAmount(metrics?.totalRevenueGbp ?? 0, 2)} ({currency})
               </span>
             </div>
             {!metrics || metrics.recentPayments.length === 0 ? (
@@ -993,7 +1008,7 @@ export default function SuperAdminPage() {
                         {p.plan} {p.businessSlug ? `· ${p.businessSlug}` : ""}
                       </td>
                       <td className="px-5 py-3.5 font-mono font-semibold tabular-nums">
-                        £{p.amountGbp.toFixed(2)}
+                        {formatAmount(p.amountGbp, 2)}
                       </td>
                       <td className="px-5 py-3.5">
                         <span

@@ -31,6 +31,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { loadState, saveState } from "@/lib/store";
 import { hydrateStateFromSupabase } from "@/lib/supabase/sync";
 import { getBusinessEntitlements } from "@/lib/entitlements";
+import { CURRENCIES, CurrencyCode, useCurrency } from "@/lib/currency";
 import {
   Business,
   CardMechanic,
@@ -86,6 +87,7 @@ function LockedBanner({
 }
 
 export default function OwnerDashboardPage() {
+  const { currency, setCurrency, formatWhole, formatAmount } = useCurrency();
   const [state, setState] = useState<StamplyState | null>(null);
   const [selectedBizId, setSelectedBizId] = useState<string>("biz-amber-roast");
   const [activeTab, setActiveTab] = useState<DashTab>("overview");
@@ -329,6 +331,7 @@ export default function OwnerDashboardPage() {
         body: JSON.stringify({
           plan: targetPlan,
           billingCycle,
+          billingCurrency: currency,
           businessId: business.id,
           businessSlug: business.slug,
           customerEmail: state.session?.email,
@@ -389,6 +392,18 @@ export default function OwnerDashboardPage() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <select
+              aria-label="Currency"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
+              className="bg-[var(--surface)] border border-[var(--rule)] px-2 py-2 font-mono text-[11px] cursor-pointer"
+            >
+              {(Object.keys(CURRENCIES) as CurrencyCode[]).map((code) => (
+                <option key={code} value={code}>
+                  {CURRENCIES[code].shortLabel}
+                </option>
+              ))}
+            </select>
             <Link
               href="/scanner"
               className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)]"
@@ -477,11 +492,11 @@ export default function OwnerDashboardPage() {
                       : "Estimated return (Basic · Upgrade to Starter for full ROI breakdown)"}
                   </p>
                   <p className="font-mono text-4xl font-semibold text-[var(--success)] tabular-nums mt-1">
-                    £{estNetPounds.toLocaleString("en-GB")}
+                    {formatWhole(estNetPounds)}
                   </p>
                 </div>
                 <p className="text-xs text-[var(--ink-muted)] max-w-xs leading-relaxed">
-                  Calculated from returning members × £6.00 average spend, less estimated
+                  Calculated from returning members × {formatAmount(6, 2)} average spend, less estimated
                   reward ingredient cost (35%).
                 </p>
               </div>
@@ -991,9 +1006,9 @@ export default function OwnerDashboardPage() {
                 <div className="grid sm:grid-cols-3 gap-3">
                   {(
                     [
-                      { id: "starter", name: "Starter", price: "£15/mo" },
-                      { id: "growth", name: "Growth", price: "£29/mo" },
-                      { id: "pro", name: "Pro", price: "£59/mo" },
+                      { id: "starter", name: "Starter", gbp: 15 },
+                      { id: "growth", name: "Growth", gbp: 29 },
+                      { id: "pro", name: "Pro", gbp: 59 },
                     ] as const
                   ).map((p) => {
                     const isCurrent = business.plan === p.id;
@@ -1010,10 +1025,12 @@ export default function OwnerDashboardPage() {
                         }`}
                       >
                         <p className="font-mono text-[10px] uppercase opacity-75">
-                          {isCurrent ? "Current Plan" : "Dodo Checkout"}
+                          {isCurrent ? "Current Plan" : `Dodo Checkout (${currency})`}
                         </p>
                         <p className="font-display text-lg font-medium mt-0.5">
-                          {upgradingPlan === p.id ? "Opening…" : `${p.name} · ${p.price}`}
+                          {upgradingPlan === p.id
+                            ? "Opening…"
+                            : `${p.name} · ${formatWhole(p.gbp)}/mo`}
                         </p>
                       </button>
                     );
