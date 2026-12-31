@@ -572,7 +572,7 @@ export default function SuperAdminPage() {
                     href={`mailto:${activePayBiz.ownerEmail || ""}?subject=${encodeURIComponent(
                       `Your Stamply ${payLinkPlan.toUpperCase()} link for ${activePayBiz.name}`
                     )}&body=${encodeURIComponent(
-                      `Hi ${activePayBiz.ownerName || "there"},\n\nHere is your secure Stamply payment link (30-day free trial included):\n${generatedUrl}\n\nBest,\nGunjeet — Stamply`
+                      `Hi ${activePayBiz.ownerName || "there"},\n\nHere is your secure Stamply payment link (14-day free trial included):\n${generatedUrl}\n\nBest,\nGunjeet — Stamply`
                     )}`}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-white/25 text-white hover:bg-white/10 text-xs font-medium"
                   >

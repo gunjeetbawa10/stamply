@@ -37,7 +37,7 @@ export const PRICING_PLANS: PlanConfig[] = [
     monthly: 15,
     annual: 150,
     tagline: "Stamp & points cards, done properly.",
-    cta: "Start 30-day trial",
+    cta: "Start 14-day trial",
     features: [
       "1 location",
       "Stamp, points & coupon cards",
@@ -57,7 +57,7 @@ export const PRICING_PLANS: PlanConfig[] = [
     badge: "Most shops pick this",
     highlight: true,
     founderNote: "First 25 shops: £19/month locked for 12 months.",
-    cta: "Start 30-day trial",
+    cta: "Start 14-day trial",
     features: [
       "Everything in Starter",
       "Unlimited members",
@@ -75,7 +75,7 @@ export const PRICING_PLANS: PlanConfig[] = [
     monthly: 59,
     annual: 590,
     tagline: "For multi-site shops and accountants who ask questions.",
-    cta: "Start 30-day trial",
+    cta: "Start 14-day trial",
     features: [
       "Up to 3 locations included",
       "Everything in Growth",
@@ -183,8 +183,8 @@ export const PRICING_FAQS = [
     a: "Because one stamp card on one counter shouldn't cost money to try. It also helps us build a shared network in Preston, which is worth more to everyone the more shops join.",
   },
   {
-    q: "Do I need a card to start the 30-day trial?",
-    a: "No. Pick a plan, use it for 30 days, then decide. We'll remind you on day 20, 25, and 29 so there are no surprises.",
+    q: "Do I need a card to start the 14-day trial?",
+    a: "No. Pick a plan, use it for 14 days, then decide. We'll remind you on day 10, 12, and 13 so there are no surprises.",
   },
   {
     q: "How does your pricing compare to other wallet loyalty tools?",

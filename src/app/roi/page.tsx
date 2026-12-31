@@ -46,7 +46,7 @@ export default function RoiPage() {
                 href="/register"
                 className="inline-flex items-center gap-2 px-6 py-3.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)] text-sm font-medium"
               >
-                Start 30-day free trial <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                Start 14-day free trial <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
               </Link>
             </div>
           </div>

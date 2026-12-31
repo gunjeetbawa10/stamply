@@ -181,7 +181,7 @@ export default function HomePage() {
           </Link>
         </div>
         <p className="font-mono text-[11px] text-[var(--ink-muted)] text-center">
-          30 days free on paid plans · No card needed · No setup fee
+          14 days free on paid plans · No card needed · No setup fee
         </p>
       </section>
 
@@ -697,7 +697,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-6 py-20 text-center">
           <div className="max-w-3xl mx-auto bg-[var(--surface)] border-2 border-[var(--ink)] p-8 sm:p-14 shadow-[10px_10px_0px_#17181B] relative">
             <div className="hidden sm:block absolute -top-10 -right-8">
-              <ScrollSpinSeal text="FREE TRIAL · 30 DAYS" />
+              <ScrollSpinSeal text="FREE TRIAL · 14 DAYS" />
             </div>
             <Stamp className="w-6 h-6 text-[var(--accent)] mx-auto mb-4" strokeWidth={1.5} />
             <h2 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.06]">

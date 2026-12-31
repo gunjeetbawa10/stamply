@@ -37,7 +37,7 @@ create table if not exists public.businesses (
   pos_connected jsonb not null default '[]'::jsonb,
   webhook_url text,
   api_key text,
-  trial_ends_at timestamptz default (now() + interval '30 days'),
+  trial_ends_at timestamptz default (now() + interval '14 days'),
   active_passes integer not null default 0,
   total_stamps integer not null default 0,
   status text not null default 'pilot' check (status in ('active', 'paused', 'pilot')),

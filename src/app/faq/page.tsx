@@ -13,6 +13,10 @@ const faqs = [
     a: "Because paper cards get washed with jeans, give you zero customer data, let your mate stamp himself six free coffees, and cannot nudge someone who hasn't stepped into your shop in three weeks.",
   },
   {
+    q: "Is there a free trial?",
+    a: "Yes — every paid plan starts with a 14-day free trial with zero card required upfront (plus our Free tier stays £0 forever for up to 100 members). We remind you on days 10, 12, and 13 so there are never any surprise charges.",
+  },
+  {
     q: "Do you charge extra when my customer list grows?",
     a: "No. Charging a local business more money for successfully growing its regulars feels backwards. Flat GBP pricing, zero commission, zero per-customer fees.",
   },

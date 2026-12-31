@@ -47,7 +47,7 @@ const clauses = [
   {
     num: "09",
     title: "Subscriptions, Trial Expiry & Non-Payment",
-    body: "Paid plans include a 30-day free trial with no card required upfront. If you choose to continue after day 30, subscription fees are billed in advance in GBP (£). Failed payments that remain unresolved after 7 days will result in automatic pass suspension (customers will see an inactive pass notice) until the balance is cleared. Extra message usage beyond monthly plan allowances is billed transparently at cost + 20%.",
+    body: "Paid plans include a 14-day free trial with no card required upfront. If you choose to continue after day 14, subscription fees are billed in advance in GBP (£). Failed payments that remain unresolved after 7 days will result in automatic pass suspension (customers will see an inactive pass notice) until the balance is cleared. Extra message usage beyond monthly plan allowances is billed transparently at cost + 20%.",
   },
   {
     num: "10",

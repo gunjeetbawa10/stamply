@@ -70,7 +70,7 @@ export function PricingSection({ compact = false }: PricingSectionProps) {
           </h2>
           <p className="mt-4 text-base sm:text-lg text-[var(--ink-muted)] leading-relaxed">
             No commission. No per-customer fees. No &ldquo;contact sales&rdquo; for a café.
-            30-day free trial on paid plans, no card required.
+            14-day free trial on paid plans, no card required.
           </p>
         </div>
 

@@ -6,8 +6,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 const policies = [
   {
     num: "01",
-    title: "30-Day Free Trial: Literally £0 & Zero Card Upfront",
-    body: "Every paid tier (Starter, Growth, and Pro) starts with a full 30-day free trial with NO credit or debit card required at sign-up. We send clear email reminders on days 20, 25, and 29. If Stamply hasn't proven its value at your counter by day 30, simply do not add a payment card — you will never be charged a single penny.",
+    title: "14-Day Free Trial: Literally £0 & Zero Card Upfront",
+    body: "Every paid tier (Starter, Growth, and Pro) starts with a full 14-day free trial with NO credit or debit card required at sign-up. We send clear email reminders on days 10, 12, and 13. If Stamply hasn't proven its value at your counter by day 14, simply do not add a payment card — you will never be charged a single penny.",
   },
   {
     num: "02",
@@ -17,7 +17,7 @@ const policies = [
   {
     num: "03",
     title: "Monthly Plans: Strictly Non-Refundable Once Renewed",
-    body: "Because we give you a full 30-day free trial without a card upfront (plus a £0 Free tier forever), monthly subscription payments are strictly non-refundable once a billing cycle has commenced. If you no longer want next month's charge, cancel before your renewal date — your access stays active until the final day you paid for.",
+    body: "Because we give you a full 14-day free trial without a card upfront (plus a £0 Free tier forever), monthly subscription payments are strictly non-refundable once a billing cycle has commenced. If you no longer want next month's charge, cancel before your renewal date — your access stays active until the final day you paid for.",
   },
   {
     num: "04",
@@ -67,7 +67,7 @@ export default function RefundsPage() {
             <ShieldAlert className="w-4 h-4" /> Straight-Talk Rules
           </p>
           <ul className="mt-3 space-y-2 text-sm text-zinc-200 leading-relaxed">
-            <li>• 30-day free trial with NO card required — test thoroughly before paying £1.</li>
+            <li>• 14-day free trial with NO card required — test thoroughly before paying £1.</li>
             <li>• Cancel anytime in 2 clicks from your dashboard. Export every row of your data.</li>
             <li>• Monthly renewals are non-refundable; Annual plans have a 30-day pro-rata refund window.</li>
             <li>• Genuine billing error on our side? 100% refunded within 3 business days.</li>
