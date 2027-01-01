@@ -109,9 +109,23 @@ function DynamicShopJoinContent() {
             p_wallet_type: "apple",
           });
           if (data?.ok) {
-            if (data.member_code) setMemberCode(data.member_code);
+            const issuedCode = data.member_code || "PR1-4092";
+            setMemberCode(issuedCode);
             setIsReturning(Boolean(data.returning));
             setJoined(true);
+            // Fire-and-forget welcome card email (works automatically once RESEND_API_KEY is added)
+            fetch("/api/email/send", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                type: "welcome_card",
+                to: email.trim().toLowerCase(),
+                firstName: name.trim().split(" ")[0],
+                shopName,
+                rewardTitle: business?.rewardTitle || "One free coffee on the house",
+                memberCode: issuedCode,
+              }),
+            }).catch(() => {});
             return;
           }
         }
@@ -294,7 +308,7 @@ function DynamicShopJoinContent() {
                 interactive
               />
 
-              <div className="grid grid-cols-2 gap-3 max-w-[360px] mx-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-[380px] mx-auto">
                 <a
                   href={`/api/wallet/apple?shop=${encodeURIComponent(shopName)}&reward=${encodeURIComponent(
                     business?.rewardTitle || "One free coffee on the house"
@@ -303,17 +317,26 @@ function DynamicShopJoinContent() {
                   )}&bg=${encodeURIComponent(
                     business?.brandColor || "#17181B"
                   )}&accent=${encodeURIComponent(business?.accentColor || "#D9432F")}`}
-                  className="py-3 bg-[var(--ink)] hover:bg-[var(--accent)] text-[var(--chalk)] text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="py-3 px-3 bg-[var(--ink)] hover:bg-[var(--accent)] text-[var(--chalk)] text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Smartphone className="w-3.5 h-3.5" strokeWidth={1.5} /> Add to Apple Wallet
                 </a>
-                <button
-                  type="button"
-                  className="py-3 border border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)] text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                <Link
+                  href={`/card/${encodeURIComponent(memberCode)}?shop=${encodeURIComponent(
+                    shopName
+                  )}&name=${encodeURIComponent(name.trim().split(" ")[0] || "Regular")}&reward=${encodeURIComponent(
+                    business?.rewardTitle || "One free coffee on the house"
+                  )}&total=${business?.stampsRequired || 8}&bg=${encodeURIComponent(
+                    business?.brandColor || "#17181B"
+                  )}&accent=${encodeURIComponent(business?.accentColor || "#D9432F")}`}
+                  className="py-3 px-3 border-2 border-[var(--ink)] bg-[var(--surface)] hover:bg-[var(--ink)] hover:text-[var(--chalk)] text-[var(--ink)] text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <Smartphone className="w-3.5 h-3.5" strokeWidth={1.5} /> Google Wallet (Soon)
-                </button>
+                  <Smartphone className="w-3.5 h-3.5" strokeWidth={1.5} /> Android / Live Pass
+                </Link>
               </div>
+              <p className="font-mono text-[11px] text-[var(--ink-muted)]">
+                Card ID: <strong className="text-[var(--ink)]">{memberCode}</strong>
+              </p>
             </motion.div>
           )}
         </div>

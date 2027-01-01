@@ -10,6 +10,8 @@ import {
   CreditCard,
   ExternalLink,
   KeyRound,
+  Lock,
+  LogOut,
   Mail,
   MessageSquare,
   Plus,
@@ -78,6 +80,17 @@ interface AdminMetrics {
 export default function SuperAdminPage() {
   const { currency, setCurrency, formatAmount, formatWhole } = useCurrency();
   const [state, setState] = useState<StamplyState | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [isAdminAuthed, setIsAdminAuthed] = useState(false);
+  const [adminEmail, setAdminEmail] = useState<string | null>(null);
+  const [passcodeEnabled, setPasscodeEnabled] = useState(false);
+  const [loginEmail, setLoginEmail] = useState("gunjeetbawa31@gmail.com");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginPasscode, setLoginPasscode] = useState("");
+  const [loginMode, setLoginMode] = useState<"account" | "passcode">("account");
+  const [loginErr, setLoginErr] = useState("");
+  const [loggingIn, setLoggingIn] = useState(false);
+
   const [tab, setTab] = useState<"businesses" | "onboarding" | "revenue" | "invites">("businesses");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [expandedBizId, setExpandedBizId] = useState<string | null>(null);
@@ -125,11 +138,200 @@ export default function SuperAdminPage() {
   };
 
   useEffect(() => {
-    const loaded = loadState();
-    setState(loaded);
-    hydrateStateFromSupabase(loaded).then((hydrated) => setState(hydrated));
-    fetchMetrics();
+    async function checkAdmin() {
+      try {
+        const res = await fetch("/api/admin/auth", { cache: "no-store" });
+        const data = await res.json();
+        setPasscodeEnabled(Boolean(data.passcodeEnabled));
+        if (data.authenticated) {
+          setIsAdminAuthed(true);
+          setAdminEmail(data.email || null);
+          const loaded = loadState();
+          setState(loaded);
+          hydrateStateFromSupabase(loaded).then((hydrated) => setState(hydrated));
+          fetchMetrics();
+        }
+      } finally {
+        setAuthChecked(true);
+      }
+    }
+    checkAdmin();
   }, []);
+
+  const handleAdminSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginErr("");
+    setLoggingIn(true);
+    try {
+      const payload =
+        loginMode === "passcode"
+          ? { passcode: loginPasscode }
+          : { email: loginEmail, password: loginPassword };
+      const res = await fetch("/api/admin/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setLoginErr(data.error || "Sign-in failed.");
+        return;
+      }
+      setIsAdminAuthed(true);
+      setAdminEmail(data.email || null);
+      const loaded = loadState();
+      setState(loaded);
+      hydrateStateFromSupabase(loaded).then((hydrated) => setState(hydrated));
+      fetchMetrics();
+    } catch {
+      setLoginErr("Network error while signing in.");
+    } finally {
+      setLoggingIn(false);
+    }
+  };
+
+  const handleAdminSignOut = async () => {
+    await fetch("/api/admin/auth", { method: "DELETE" });
+    setIsAdminAuthed(false);
+    setAdminEmail(null);
+    setMetrics(null);
+    setLoginPassword("");
+    setLoginPasscode("");
+  };
+
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] flex items-center justify-center">
+        <p className="font-mono text-xs text-[var(--ink-muted)]">
+          Verifying Super Admin session…
+        </p>
+      </div>
+    );
+  }
+
+  if (!isAdminAuthed) {
+    return (
+      <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] flex flex-col">
+        <header className="border-b border-[var(--rule)] bg-[var(--paper)]">
+          <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <Link href="/" className="font-display text-2xl font-semibold">
+              Stamply
+            </Link>
+            <Link
+              href="/login"
+              className="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--ink)]"
+            >
+              Shop Owner Login →
+            </Link>
+          </div>
+        </header>
+
+        <main className="flex-1 flex items-center justify-center px-6 py-12">
+          <div className="w-full max-w-md bg-[var(--surface)] border-2 border-[var(--ink)] p-8 shadow-[8px_8px_0px_#DDD6C8]">
+            <div className="flex items-center gap-2.5 mb-2">
+              <Lock className="w-5 h-5 text-[var(--accent)]" strokeWidth={1.75} />
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent)]">
+                Protected Console
+              </p>
+            </div>
+            <h1 className="font-display text-3xl font-medium">Super Admin Sign In</h1>
+            <p className="text-sm text-[var(--ink-muted)] mt-1">
+              Founder access only. Sign in with your verified Supabase Super Admin account
+              {passcodeEnabled ? " or Founder Passcode." : "."}
+            </p>
+
+            {passcodeEnabled && (
+              <div className="mt-5 grid grid-cols-2 border border-[var(--rule)] bg-[var(--paper)] p-0.5 text-xs font-mono">
+                <button
+                  type="button"
+                  onClick={() => setLoginMode("account")}
+                  className={`py-2 cursor-pointer ${
+                    loginMode === "account"
+                      ? "bg-[var(--ink)] text-[var(--chalk)]"
+                      : "text-[var(--ink-muted)]"
+                  }`}
+                >
+                  Supabase Account
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLoginMode("passcode")}
+                  className={`py-2 cursor-pointer ${
+                    loginMode === "passcode"
+                      ? "bg-[var(--ink)] text-[var(--chalk)]"
+                      : "text-[var(--ink-muted)]"
+                  }`}
+                >
+                  Founder Passcode
+                </button>
+              </div>
+            )}
+
+            <form onSubmit={handleAdminSignIn} className="mt-6 space-y-4">
+              {loginMode === "passcode" ? (
+                <div>
+                  <label className="block text-xs font-medium mb-1.5">
+                    Founder Passcode
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    value={loginPasscode}
+                    onChange={(e) => setLoginPasscode(e.target.value)}
+                    placeholder="Enter SUPER_ADMIN_PASSCODE"
+                    className="w-full px-3.5 py-2.5 bg-[var(--paper)] border border-[var(--rule)] text-sm focus:outline-none focus:border-[var(--ink)]"
+                  />
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <label className="block text-xs font-medium mb-1.5">
+                      Founder Email
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={loginEmail}
+                      onChange={(e) => setLoginEmail(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-[var(--paper)] border border-[var(--rule)] text-sm focus:outline-none focus:border-[var(--ink)]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium mb-1.5">
+                      Password
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="w-full px-3.5 py-2.5 bg-[var(--paper)] border border-[var(--rule)] text-sm focus:outline-none focus:border-[var(--ink)]"
+                    />
+                  </div>
+                </>
+              )}
+
+              {loginErr && (
+                <p className="text-xs text-[var(--accent)] border border-[var(--accent)] px-3 py-2">
+                  {loginErr}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={loggingIn}
+                className="w-full py-3 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)] text-sm font-medium cursor-pointer disabled:opacity-50"
+              >
+                {loggingIn ? "Verifying…" : "Unlock Super Admin"}
+              </button>
+            </form>
+          </div>
+        </main>
+        <SiteFooter />
+      </div>
+    );
+  }
 
   if (!state) return null;
 
@@ -373,6 +575,15 @@ export default function SuperAdminPage() {
             >
               Owner View
             </Link>
+            <button
+              type="button"
+              onClick={handleAdminSignOut}
+              className="inline-flex items-center gap-1 px-3 py-2 border border-[var(--ink)] bg-[var(--ink)] text-[var(--chalk)] hover:bg-[var(--accent)] hover:border-[var(--accent)] cursor-pointer transition-colors"
+              title={adminEmail ? `Signed in as ${adminEmail}` : "Sign out"}
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Lock</span>
+            </button>
           </div>
         </div>
       </header>

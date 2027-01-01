@@ -202,23 +202,23 @@ export default function CustomerJoinPage() {
               interactive
             />
 
-            <div className="grid grid-cols-2 gap-3 max-w-[360px] mx-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-[380px] mx-auto">
               <a
                 href={`/api/wallet/apple?shop=${encodeURIComponent(
                   "Amber Roast Coffee"
                 )}&reward=${encodeURIComponent(
                   "One free coffee on the house"
                 )}&stamps=1&total=8&member=PR1-4092&bg=%2317181B&accent=%23D9432F`}
-                className="py-3 bg-[var(--ink)] hover:bg-[var(--accent)] text-[var(--chalk)] text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="py-3 px-3 bg-[var(--ink)] hover:bg-[var(--accent)] text-[var(--chalk)] text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Smartphone className="w-3.5 h-3.5" strokeWidth={1.5} /> Add to Apple Wallet
               </a>
-              <button
-                type="button"
-                className="py-3 border border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)] text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              <Link
+                href="/card/PR1-4092?shop=Amber+Roast+Coffee&reward=One+free+coffee+on+the+house&total=8"
+                className="py-3 px-3 border-2 border-[var(--ink)] bg-[var(--surface)] hover:bg-[var(--ink)] hover:text-[var(--chalk)] text-[var(--ink)] text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
               >
-                <Smartphone className="w-3.5 h-3.5" strokeWidth={1.5} /> Google Wallet (Soon)
-              </button>
+                <Smartphone className="w-3.5 h-3.5" strokeWidth={1.5} /> Android / Live Pass
+              </Link>
             </div>
           </motion.div>
         )}

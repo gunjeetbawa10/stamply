@@ -9,6 +9,7 @@ import {
   Check,
   Copy,
   Download,
+  ExternalLink,
   FileSpreadsheet,
   Gift,
   KeyRound,
@@ -208,11 +209,32 @@ export default function OwnerDashboardPage() {
     showToast("Card updated. They'll see it in their wallet in a moment.");
   };
 
-  const handleSendWinBack = () => {
+  const handleSendWinBack = async () => {
     if (!ent.winBackAndUplift) return;
     const count = Math.max(lapsedCustomers.length, 1);
     const holdout = Math.max(1, Math.round(count * 0.1));
     const messaged = Math.max(1, count - holdout);
+    const messageText = `We miss you at ${business.name} — pop in this week for a bonus stamp.`;
+
+    // Extract email addresses from opted-in lapsed customers (respecting 10% holdout group)
+    const recipients = lapsedCustomers
+      .slice(0, Math.max(1, lapsedCustomers.length - holdout))
+      .map((c) => c.contact.split("·")[0].trim())
+      .filter((e) => e.includes("@"));
+
+    if (recipients.length > 0) {
+      fetch("/api/email/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "winback",
+          recipients,
+          shopName: business.name,
+          message: messageText,
+        }),
+      }).catch(() => {});
+    }
+
     updateBusiness((b) => ({
       ...b,
       messagesUsed: (b.messagesUsed ?? 0) + messaged,
@@ -222,7 +244,7 @@ export default function OwnerDashboardPage() {
           sentAt: new Date().toISOString().slice(0, 10),
           targetCount: messaged,
           holdoutCount: holdout,
-          message: `We miss you at ${b.name} — pop in this week for a bonus stamp.`,
+          message: messageText,
           returnedMessagedPct: 28,
           returnedHoldoutPct: 14,
         },
@@ -405,18 +427,18 @@ export default function OwnerDashboardPage() {
               ))}
             </select>
             <Link
-              href="/scanner"
+              href={`/scanner?shop=${encodeURIComponent(business.slug)}`}
               className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--chalk)]"
             >
               <QrCode className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span className="hidden sm:inline">Staff scanner</span>
             </Link>
             <Link
-              href="/admin"
+              href={`/join/${encodeURIComponent(business.slug)}`}
               className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink)]"
             >
-              <ShieldCheck className="w-3.5 h-3.5" strokeWidth={1.5} />
-              <span className="hidden sm:inline">Super Admin</span>
+              <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <span className="hidden sm:inline">Customer Join Page</span>
             </Link>
           </div>
         </div>

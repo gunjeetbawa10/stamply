@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Lock, ShieldCheck, Store } from "lucide-react";
+import { ArrowRight, Lock, Store } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { setDemoSession } from "@/lib/store";
@@ -49,15 +49,15 @@ export default function LoginPage() {
     }
   };
 
-  const quickEnter = (role: "super_admin" | "merchant") => {
+  const previewOwnerDemo = () => {
     setDemoSession({
-      id: role === "super_admin" ? "admin-1" : "merchant-1",
-      email: role === "super_admin" ? "admin@stamply.co.uk" : "owner@millandbean.co.uk",
-      fullName: role === "super_admin" ? "Super Admin" : "Shop Owner",
-      role,
-      businessId: role === "super_admin" ? null : "biz-amber-roast",
+      id: "merchant-1",
+      email: "owner@millandbean.co.uk",
+      fullName: "Shop Owner (Demo)",
+      role: "merchant",
+      businessId: "biz-amber-roast",
     });
-    router.push(role === "super_admin" ? "/admin" : "/dashboard");
+    router.push("/dashboard");
   };
 
   return (
@@ -116,24 +116,15 @@ export default function LoginPage() {
 
         <div className="mt-6 pt-6 border-t border-[var(--rule)]">
           <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)] mb-3 text-center">
-            Quick demo access
+            Just looking around?
           </p>
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => quickEnter("super_admin")}
-              className="flex items-center justify-center gap-1.5 py-2.5 border border-[var(--ink)] text-xs font-medium text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--chalk)] transition-colors cursor-pointer"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" strokeWidth={1.5} /> Super Admin
-            </button>
-            <button
-              type="button"
-              onClick={() => quickEnter("merchant")}
-              className="flex items-center justify-center gap-1.5 py-2.5 border border-[var(--rule)] text-xs font-medium text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
-            >
-              <Store className="w-3.5 h-3.5" strokeWidth={1.5} /> Owner View
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={previewOwnerDemo}
+            className="w-full flex items-center justify-center gap-1.5 py-2.5 border border-[var(--rule)] text-xs font-medium text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
+          >
+            <Store className="w-3.5 h-3.5" strokeWidth={1.5} /> Preview Shop Owner Demo
+          </button>
         </div>
 
         <p className="mt-6 text-center text-xs text-[var(--ink-muted)]">

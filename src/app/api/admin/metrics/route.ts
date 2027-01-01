@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getDodoApiBase, isDodoConfigured } from "@/lib/dodo";
+import { verifyAdminRequest } from "@/lib/admin-auth";
 
 interface DodoPaymentItem {
   payment_id: string;
@@ -23,7 +24,15 @@ interface DodoSubscriptionItem {
   metadata?: { plan?: string; business_slug?: string };
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const adminSession = verifyAdminRequest(request);
+  if (!adminSession.valid) {
+    return NextResponse.json(
+      { ok: false, error: "Unauthorized — Super Admin sign-in required." },
+      { status: 401 }
+    );
+  }
+
   if (!isDodoConfigured()) {
     return NextResponse.json({
       ok: true,
