@@ -114,6 +114,42 @@ const CARD_DESIGNS: DesignTemplate[] = [
     cardBg: "#F4EFE6",
     stampsRequired: 8,
   },
+  {
+    id: "airmail",
+    name: "Royal Airmail",
+    vibe: "Diagonal postal stripe border + perforated stamp box",
+    headerBg: "#1D3557",
+    accentColor: "#D9432F",
+    cardBg: "#FBF8F2",
+    stampsRequired: 8,
+  },
+  {
+    id: "barber",
+    name: "Heritage Barber",
+    vibe: "Vertical barbershop spine + scissor stamps",
+    headerBg: "#17181B",
+    accentColor: "#D9432F",
+    cardBg: "#FAF7F1",
+    stampsRequired: 6,
+  },
+  {
+    id: "bakery",
+    name: "Baker's Kraft",
+    vibe: "Stitched kraft paper trim + pastry stamp tokens",
+    headerBg: "#8B5E3C",
+    accentColor: "#B4331F",
+    cardBg: "#F6EFE2",
+    stampsRequired: 8,
+  },
+  {
+    id: "monolith",
+    name: "Obsidian Monolith",
+    vibe: "Matte black private-club card + crisp solid punches",
+    headerBg: "#121316",
+    accentColor: "#D9432F",
+    cardBg: "#121316",
+    stampsRequired: 8,
+  },
 ];
 
 const PLACE_TYPES = [
@@ -424,7 +460,7 @@ export default function CreateCardWizardPage() {
           </div>
         </div>
 
-        {/* STEP 1: 8 STRUCTURALLY UNIQUE CARD DESIGNS + START BUTTON */}
+        {/* STEP 1: 12 STRUCTURALLY UNIQUE CARD DESIGNS + START BUTTON */}
         {step === 1 ? (
           <motion.div
             key="step-1"
@@ -438,8 +474,9 @@ export default function CreateCardWizardPage() {
                   Pick a unique card <em className="italic font-normal">layout.</em>
                 </h1>
                 <p className="mt-3 text-base sm:text-lg text-[var(--ink-muted)] max-w-xl">
-                  Eight distinct card architectures — from notched roastery tickets and café
-                  awnings to Swiss grids and botanical frames. Pick your favourite and tap Start.
+                  Twelve distinct card architectures — from Royal Airmail stamps and Heritage
+                  Barber ribbons to Obsidian Monolith, Baker&apos;s Kraft, notched roastery
+                  tickets, and Swiss grids. Pick your favourite and tap Start.
                 </p>
               </div>
               <button

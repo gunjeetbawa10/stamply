@@ -12,9 +12,11 @@ import {
 import {
   Check,
   Coffee,
+  Croissant,
   Leaf,
   QrCode,
   RotateCcw,
+  Scissors,
   Stamp,
   Star,
 } from "lucide-react";
@@ -27,7 +29,11 @@ export type CardDesignStyle =
   | "seal"
   | "split"
   | "botanical"
-  | "poster";
+  | "poster"
+  | "airmail"
+  | "barber"
+  | "bakery"
+  | "monolith";
 
 export interface WalletPassPreviewProps {
   businessName?: string;
@@ -113,11 +119,13 @@ export function WalletPassPreview({
   };
 
   const stampShapeClass =
-    designStyle === "ledger" || designStyle === "poster"
+    designStyle === "ledger" || designStyle === "poster" || designStyle === "airmail"
       ? "rounded-none"
-      : designStyle === "awning" || designStyle === "split"
+      : designStyle === "awning" || designStyle === "split" || designStyle === "bakery"
       ? "rounded-lg"
       : "rounded-full";
+
+  const isMonolith = designStyle === "monolith";
 
   const cardRadiusClass =
     designStyle === "ledger" || designStyle === "poster" || designStyle === "seal"
@@ -461,6 +469,120 @@ export function WalletPassPreview({
           </div>
         )}
 
+        {/* 9. AIRMAIL: Royal postal stripe border + postage corner box */}
+        {designStyle === "airmail" && (
+          <div className="border-b-2 border-[var(--ink)]">
+            <div
+              className="h-2.5 w-full"
+              style={{
+                backgroundImage: `repeating-linear-gradient(-45deg, ${accentColor} 0px, ${accentColor} 10px, #FBF8F2 10px, #FBF8F2 18px, ${headerBg} 18px, ${headerBg} 28px, #FBF8F2 28px, #FBF8F2 36px)`,
+              }}
+            />
+            <div className="px-5 py-3.5 flex items-center justify-between gap-3 bg-[#FBF8F2]">
+              <div className="min-w-0">
+                <span
+                  style={{ borderColor: accentColor, color: accentColor }}
+                  className="inline-block border px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.18em]"
+                >
+                  PAR AVION · FIRST CLASS
+                </span>
+                <h3 className="font-display text-xl font-semibold tracking-tight mt-1 truncate text-[var(--ink)]">
+                  {displayName}
+                </h3>
+              </div>
+              <div
+                style={{ borderColor: headerBg }}
+                className="w-12 h-12 border-2 border-dashed flex flex-col items-center justify-center shrink-0 font-mono"
+              >
+                <span className="text-sm font-bold leading-none text-[var(--ink)]">
+                  {stamps}/{totalStamps}
+                </span>
+                <span className="text-[8px] uppercase text-[var(--ink-muted)] mt-0.5">
+                  POST
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 10. BARBER: Heritage vertical spine ribbon + razor nameplate */}
+        {designStyle === "barber" && (
+          <div
+            style={{ backgroundColor: headerBg }}
+            className="flex border-b-2 border-[var(--ink)] text-[var(--chalk)]"
+          >
+            <div
+              className="w-3.5 shrink-0 border-r border-white/20"
+              style={{
+                backgroundImage: `repeating-linear-gradient(-35deg, ${accentColor} 0px, ${accentColor} 8px, #FBF8F2 8px, #FBF8F2 14px, #17181B 14px, #17181B 22px)`,
+              }}
+            />
+            <div className="flex-1 px-4 py-4 flex items-center justify-between gap-2 min-w-0">
+              <div className="min-w-0">
+                <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-zinc-300/80">
+                  CHAIR CLUB · EST. LOCAL
+                </p>
+                <h3 className="font-display text-xl italic font-medium truncate mt-0.5">
+                  {displayName}
+                </h3>
+              </div>
+              <div className="px-2.5 py-1 border border-white/30 font-mono text-xs tabular-nums shrink-0">
+                {stamps}/{totalStamps}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 11. BAKERY: Stitched warm kraft card + batch tag */}
+        {designStyle === "bakery" && (
+          <div
+            style={{ backgroundColor: "#EFE5D5" }}
+            className="px-4 py-3.5 border-b-2 border-dashed border-[#8B5E3C]"
+          >
+            <div className="border border-dashed border-[#8B5E3C]/70 px-3.5 py-2.5 flex items-center justify-between gap-2 bg-[#F8F2E7]">
+              <div className="min-w-0">
+                <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#8B5E3C]">
+                  FRESH BATCH · COUNTER CARD
+                </p>
+                <h3 className="font-display text-xl font-medium truncate text-[#2B1D12]">
+                  {displayName}
+                </h3>
+              </div>
+              <span
+                style={{ backgroundColor: accentColor }}
+                className="px-2 py-1 text-[var(--chalk)] font-mono text-xs font-bold tabular-nums shrink-0"
+              >
+                {stamps}/{totalStamps}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* 12. MONOLITH: Ultra-luxe matte obsidian architectural card */}
+        {designStyle === "monolith" && (
+          <div className="bg-[#121316] text-[#F4EFE6] px-5 py-4 border-b border-white/15 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-zinc-400">
+                PRIVATE EDITION · NO. 001
+              </p>
+              <h3 className="font-display text-xl font-medium tracking-tight mt-0.5 truncate">
+                {displayName}
+              </h3>
+            </div>
+            <div className="text-right shrink-0">
+              <span
+                style={{ color: accentColor }}
+                className="font-mono text-xl font-bold tabular-nums"
+              >
+                {String(stamps).padStart(2, "0")}
+              </span>
+              <span className="font-mono text-xs text-zinc-500">
+                /{String(totalStamps).padStart(2, "0")}
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* Optional Cover Photo Strip */}
         {photoUrl && (
           <div className="w-full h-24 overflow-hidden border-b border-[var(--rule)] bg-[var(--paper)]">
@@ -476,7 +598,13 @@ export function WalletPassPreview({
         {/* Stamp Grid (adapts to designStyle!) */}
         <div
           className={`relative ${compact ? "px-4 py-4" : "px-5 py-5"}`}
-          style={{ backgroundColor: cardBg }}
+          style={{
+            backgroundColor: isMonolith
+              ? "#121316"
+              : designStyle === "bakery"
+              ? "#F6EFE2"
+              : cardBg,
+          }}
         >
           {/* Progress pill for Split style */}
           {designStyle === "split" && (
@@ -506,11 +634,15 @@ export function WalletPassPreview({
                       borderColor:
                         designStyle === "ledger"
                           ? "var(--ink)"
+                          : isMonolith
+                          ? filled
+                            ? accentColor
+                            : "rgba(244,239,230,0.22)"
                           : filled
                           ? accentColor
                           : "var(--rule)",
                       backgroundColor:
-                        designStyle === "poster" && filled
+                        (designStyle === "poster" || isMonolith) && filled
                           ? accentColor
                           : filled
                           ? "var(--paper)"
@@ -544,10 +676,15 @@ export function WalletPassPreview({
                           }}
                           style={{
                             borderColor: accentColor,
-                            color: designStyle === "poster" ? "#FBF8F2" : accentColor,
+                            color:
+                              designStyle === "poster" || isMonolith
+                                ? "#FBF8F2"
+                                : accentColor,
                           }}
                           className={`w-full h-full ${stampShapeClass} ${
-                            designStyle === "ledger" || designStyle === "poster"
+                            designStyle === "ledger" ||
+                            designStyle === "poster" ||
+                            isMonolith
                               ? ""
                               : "border-2"
                           } flex items-center justify-center`}
@@ -557,7 +694,7 @@ export function WalletPassPreview({
                               className={compact ? "w-3.5 h-3.5" : "w-5 h-5"}
                               strokeWidth={1.75}
                             />
-                          ) : designStyle === "poster" ? (
+                          ) : designStyle === "poster" || isMonolith ? (
                             <Check
                               className={compact ? "w-3.5 h-3.5" : "w-5 h-5"}
                               strokeWidth={2.5}
@@ -567,6 +704,21 @@ export function WalletPassPreview({
                               className={compact ? "w-3.5 h-3.5" : "w-4 h-4"}
                               strokeWidth={1.6}
                             />
+                          ) : designStyle === "barber" ? (
+                            <Scissors
+                              className={compact ? "w-3.5 h-3.5" : "w-4 h-4"}
+                              strokeWidth={1.75}
+                            />
+                          ) : designStyle === "bakery" ? (
+                            <Croissant
+                              className={compact ? "w-3.5 h-3.5" : "w-4 h-4"}
+                              strokeWidth={1.6}
+                            />
+                          ) : designStyle === "airmail" ? (
+                            <Stamp
+                              className={compact ? "w-3.5 h-3.5" : "w-4 h-4"}
+                              strokeWidth={1.75}
+                            />
                           ) : (
                             <Coffee
                               className={compact ? "w-3.5 h-3.5" : "w-5 h-5"}
@@ -575,7 +727,11 @@ export function WalletPassPreview({
                           )}
                         </motion.div>
                       ) : (
-                        <span className="font-mono text-[10px] text-[var(--ink-muted)] tabular-nums">
+                        <span
+                          className={`font-mono text-[10px] tabular-nums ${
+                            isMonolith ? "text-zinc-500" : "text-[var(--ink-muted)]"
+                          }`}
+                        >
                           {String(idx + 1).padStart(2, "0")}
                         </span>
                       )}
@@ -613,20 +769,36 @@ export function WalletPassPreview({
 
               <div
                 aria-live="polite"
-                className="mt-5 pt-4 border-t border-[var(--rule)] flex items-center justify-between gap-3"
+                className={`mt-5 pt-4 border-t flex items-center justify-between gap-3 ${
+                  isMonolith ? "border-white/15" : "border-[var(--rule)]"
+                }`}
               >
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.12em] text-[var(--ink-muted)] font-mono">
+                  <p
+                    className={`text-[10px] uppercase tracking-[0.12em] font-mono ${
+                      isMonolith ? "text-zinc-400" : "text-[var(--ink-muted)]"
+                    }`}
+                  >
                     Reward
                   </p>
-                  <p className="text-sm font-medium text-[var(--ink)]">{rewardTitle}</p>
+                  <p
+                    className={`text-sm font-medium ${
+                      isMonolith ? "text-[#F4EFE6]" : "text-[var(--ink)]"
+                    }`}
+                  >
+                    {rewardTitle}
+                  </p>
                 </div>
                 {isRewardReady ? (
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-[var(--success)] text-[var(--chalk)] text-xs font-medium shrink-0">
                     <Check className="w-3.5 h-3.5" strokeWidth={2} /> Ready
                   </span>
                 ) : (
-                  <span className="font-mono text-xs text-[var(--ink-muted)] tabular-nums shrink-0">
+                  <span
+                    className={`font-mono text-xs tabular-nums shrink-0 ${
+                      isMonolith ? "text-zinc-400" : "text-[var(--ink-muted)]"
+                    }`}
+                  >
                     {totalStamps - stamps} left
                   </span>
                 )}
